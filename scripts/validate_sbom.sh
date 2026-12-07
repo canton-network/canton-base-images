@@ -131,8 +131,7 @@ validate_sbom() {
     # Validate the SBOM
     log "Validating SBOM using cyclonedx/cyclonedx-cli docker image..."
     local validation_output
-    validation_output=$(docker run --rm -v "$(dirname "${local_sbom_file}"):/app" "cyclonedx/cyclonedx-cli" validate --input-file "/app/$(basename "${local_sbom_file}")" 2>&1)
-    if [[ $? -eq 0 ]]; then
+    if validation_output=$(docker run --rm -v "$(dirname "${local_sbom_file}"):/app" "cyclonedx/cyclonedx-cli" validate --fail-on-errors --input-file "/app/$(basename "${local_sbom_file}")" 2>&1); then
         log "SBOM for ${IMAGE_NAME} is valid."
         if [[ $VERBOSE -eq 1 ]]; then
             echo "${validation_output}"
