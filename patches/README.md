@@ -4,14 +4,15 @@ Layout: `patches/<application>/<version>/NNNN-description-CVE-ID.patch`
 
 `scripts/build_busybox.sh` applies every `*.patch` in `patches/busybox/<BUSYBOX_VERSION>/`
 (sorted by name, `-p1`) and `scripts/build_bash.sh` does the same for `patches/bash/<BASH_VERSION>/`
-(`-p0`), right after extracting the source. A version with no directory is
+(`-p0`), and `scripts/build_glibc.sh` for `patches/glibc/<GLIBC_VERSION>/` (`-p1`), right after extracting the source. A version with no directory is
 built unpatched. When bumping a version in `artifacts.json`, review the old patches: drop
 those fixed upstream and create a new `<version>/` directory for those still needed.
 
 Each version directory also has a `patches.json` describing its patches (CVE, source URL,
 the `CONFIG_*` option that compiles the affected code). `scripts/create_rootfs.sh` reads it
 to write the patches into `/etc/sbom.cdx.json` as `pedigree.patches` on the component
-plus a VEX entry for each patch that has a `cve` (patches without one, like the bash fixes,
+plus a VEX entry for each patch that has a `cve` (a `not_affected` object in `patches.json`
+forces `not_affected` with the given justification, e.g. for code of another architecture) (patches without one, like the bash fixes,
 are listed in the pedigree only): `resolved_with_pedigree` if the variant's busybox config enables
 that option (or has no `config` key), otherwise `not_affected` / `code_not_present`. Add an entry to `patches.json`
 whenever you add a patch.
@@ -36,3 +37,30 @@ Official GNU bash 5.3 patches `bash53-001` to `-020` (bash reports 5.3.20), save
 appear in the SBOM pedigree as `defect` fixes and have no VEX entries. To add a new patch:
 download it and its `.sig` from https://ftp.gnu.org/gnu/bash/bash-5.3-patches/, verify with
 `gpg --verify`, then add an entry to `patches.json`. `download_bash.sh` no longer fetches patches.
+
+## glibc/2.44
+
+Cherry-picks from the upstream stable branch `release/2.44/master` (sourceware.org), made with
+`git format-patch`, excluding `NEWS`. Apply in order; they depend on each other only through
+file context. Test-only commits were left out and test hunks that depend on commits not taken
+were dropped (0011 is `iconvdata/uhc.c` only).
+
+| Patch | CVE | Upstream commit |
+|---|---|---|
+| 0001-stdlib-strfmon | CVE-2026-19499 | `63b53df549` |
+| 0002-iconvdata-shift_jisx0213 | CVE-2026-77117 | `6f9b2bfa50` |
+| 0003-iconvdata-euc_jisx0213 | CVE-2026-80489 | `cb61572ea3` |
+| 0004-libio-ccs | CVE-2026-18374 | `0b4e41fc51` |
+| 0005-resolv-search-list | CVE-2026-8674 | `1f50262410` |
+| 0006-nscd-alloca | CVE-2026-89092 | `c90398e005` |
+| 0007-powerpc-strncasecmp | CVE-2026-97399 | `34106fee69` (PowerPC only: `not_affected` in the SBOM) |
+| 0008-intl-language | CVE-2026-84243 | `438677ef49` |
+| 0009-regex-double-free | CVE-2026-100290 | `fcfb867c58` |
+| 0010-scanf-wide | CVE-2026-115819 | `063fdd4c7e` |
+| 0011-iconvdata-uhc | CVE-2026-121757 | `a19add984c` |
+
+Other security-looking fixes on that branch have no CVE id yet and are not included: glob double
+free (`809fd7179d`, BZ 34993), iconv IBM1390/IBM1399 (`18d998ebe1`), ISO-2022-CN-EXT
+(`625054f30f`), tdelete out-of-bounds write (`d6ff274313`), `_dl_exception_create_format`
+(`d64d0b800d`), powerpc loader error messages (`d3528b8e93`), `$ORIGIN` in AT_SECURE
+(`6b48c0b29c`), fts length overflows (`534e36bbf7`, `d1e132966e`).

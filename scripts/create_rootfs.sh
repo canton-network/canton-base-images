@@ -416,6 +416,8 @@ install_glibc() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
+    add_patch_vex "${rootfs_dir}" "glibc" "${WORK_DIR}/patches/glibc/${GLIBC_VERSION}/patches.json"
+
     if [[ $use_full -eq 1 ]]; then
 		log "Installing full glibc for ${arch}..."
 		# Copy all glibc directories into rootfs
@@ -493,6 +495,7 @@ install_busybox() {
 #  - for patches with a "cve", an embedded CycloneDX VEX entry:
 #      resolved_with_pedigree  the patched code is built into this variant
 #      not_affected            the vulnerable code is not compiled into this variant
+#    A patch with a "not_affected" {justification, detail} object is always not_affected.
 #    A patch with a "config" key (e.g. CONFIG_AWK) is only "built" if that option is =y in
 #    the given config file. Patches without "config" are always built.
 add_patch_vex() {
@@ -536,7 +539,11 @@ add_patch_vex() {
                 "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $p.cve) },
                 "description": ($p.title + ". " + $p.description),
                 "analysis": (
-                  if $built then {
+                  if ($p | has("not_affected")) then {
+                    "state": "not_affected",
+                    "justification": $p.not_affected.justification,
+                    "detail": $p.not_affected.detail
+                  } elif $built then {
                     "state": "resolved_with_pedigree",
                     "detail": ("Fixed by " + $p.file + " (" + $p.origin + " patch), applied to the " + $ref + " " + $meta[0].version + " source before compiling.")
                   } else {
