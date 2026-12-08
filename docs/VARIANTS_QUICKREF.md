@@ -67,7 +67,7 @@ This document provides a quick reference to the different base image variants av
 
 ## node
 
-*   **Description**: Node.js rootfs with Node.js, tini, and all base components
+*   **Description**: Node.js 24 rootfs with Node.js, tini, and all base components (also tagged `node24`)
 *   **Components**:
     *   `setup_system_config_files`
     *   `install_glibc`
@@ -83,7 +83,7 @@ This document provides a quick reference to the different base image variants av
 
 ## node-slim
 
-*   **Description**: Same as `node`, but without npm, npx and corepack
+*   **Description**: Same as `node`, but without npm, npx and corepack (also tagged `node24-slim`)
 *   **Components**:
     *   `setup_system_config_files`
     *   `install_glibc`
@@ -95,6 +95,38 @@ This document provides a quick reference to the different base image variants av
     *   `install_tzdb`
     *   `install_tini`
     *   `install_node_slim`
+    *   `configure_system`
+
+## node26
+
+*   **Description**: Node.js 26 rootfs with Node.js, tini, and all base components
+*   **Components**:
+    *   `setup_system_config_files`
+    *   `install_glibc`
+    *   `install_libstdc++`
+    *   `install_ncurses`
+    *   `install_busybox`
+    *   `install_bash`
+    *   `install_ca_certs`
+    *   `install_tzdb`
+    *   `install_tini`
+    *   `install_node26`
+    *   `configure_system`
+
+## node26-slim
+
+*   **Description**: Same as `node26`, but without npm, npx and corepack
+*   **Components**:
+    *   `setup_system_config_files`
+    *   `install_glibc`
+    *   `install_libstdc++`
+    *   `install_ncurses`
+    *   `install_busybox`
+    *   `install_bash`
+    *   `install_ca_certs`
+    *   `install_tzdb`
+    *   `install_tini`
+    *   `install_node26_slim`
     *   `configure_system`
 
 ## full

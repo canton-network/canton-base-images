@@ -88,7 +88,8 @@
       "sbom": {
         "serial_number": "a1b2c3d4-e5f6-4789-a0b1-c2d3e4f56789"
       },
-      "description": "Node.js rootfs with Node.js, tini, and all base components",
+      "description": "Node.js rootfs with Node.js 24, tini, and all base components",
+      "tag_aliases": ["node24"],
       "components": [
         "setup_system_config_files",
         "install_glibc",
@@ -154,7 +155,8 @@
       "sbom": {
         "serial_number": "9f368746-77ec-4b0b-bc98-2a8f24b7794d"
       },
-      "description": "Node.js rootfs without npm, npx and corepack, with tini and all base components",
+      "description": "Node.js 24 rootfs without npm, npx and corepack, with tini and all base components",
+      "tag_aliases": ["node24-slim"],
       "components": [
         "setup_system_config_files",
         "install_glibc",
@@ -166,6 +168,46 @@
         "install_tzdb",
         "install_tini",
         "install_node_slim",
+        "configure_system"
+      ],
+      "use_full": false
+    },
+    "node26": {
+      "sbom": {
+        "serial_number": "93f8a1e3-6745-4af8-af76-0bfff6f17d0e"
+      },
+      "description": "Node.js 26 rootfs with Node.js, tini, and all base components",
+      "components": [
+        "setup_system_config_files",
+        "install_glibc",
+        "install_libstdc++",
+        "install_ncurses",
+        "install_busybox",
+        "install_bash",
+        "install_ca_certs",
+        "install_tzdb",
+        "install_tini",
+        "install_node26",
+        "configure_system"
+      ],
+      "use_full": false
+    },
+    "node26-slim": {
+      "sbom": {
+        "serial_number": "5ab4219f-dc8d-46fe-a63e-fc5f365dc040"
+      },
+      "description": "Node.js 26 rootfs without npm, npx and corepack, with tini and all base components",
+      "components": [
+        "setup_system_config_files",
+        "install_glibc",
+        "install_libstdc++",
+        "install_ncurses",
+        "install_busybox",
+        "install_bash",
+        "install_ca_certs",
+        "install_tzdb",
+        "install_tini",
+        "install_node26_slim",
         "configure_system"
       ],
       "use_full": false

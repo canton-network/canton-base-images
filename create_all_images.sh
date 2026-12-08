@@ -89,5 +89,16 @@ bash ./scripts/create_rootfs.sh --variant node-slim --sbom-version 1 --clean --i
 bash ./create_image_variant.sh --variant node-slim --tag "${local_repo}:node-slim-${version}" --tag "${local_repo}:node-slim-latest" --tag "${local_repo}:node-slim-${timestamp}" --platform "$local_platform" --load "${BLACKDUCK_SCAN_ARGS[@]}"
 bash ./scripts/test_image.sh --variant node-slim --tag "${local_repo}:node-slim-latest"
 bash ./scripts/validate_sbom.sh "${local_repo}:node-latest"
+bash ./scripts/validate_sbom.sh "${local_repo}:node-slim-latest"
+
+bash ./scripts/create_rootfs.sh --variant node26 --sbom-version 1 --clean --image-version "$version"
+bash ./create_image_variant.sh --variant node26 --tag "${local_repo}:node26-${version}" --tag "${local_repo}:node26-latest" --tag "${local_repo}:node26-${timestamp}" --platform "$local_platform" --load "${BLACKDUCK_SCAN_ARGS[@]}"
+bash ./scripts/test_image.sh --variant node26 --tag "${local_repo}:node26-latest"
+bash ./scripts/validate_sbom.sh "${local_repo}:node26-latest"
+
+bash ./scripts/create_rootfs.sh --variant node26-slim --sbom-version 1 --clean --image-version "$version"
+bash ./create_image_variant.sh --variant node26-slim --tag "${local_repo}:node26-slim-${version}" --tag "${local_repo}:node26-slim-latest" --tag "${local_repo}:node26-slim-${timestamp}" --platform "$local_platform" --load "${BLACKDUCK_SCAN_ARGS[@]}"
+bash ./scripts/test_image.sh --variant node26-slim --tag "${local_repo}:node26-slim-latest"
+bash ./scripts/validate_sbom.sh "${local_repo}:node26-slim-latest"
 
 echo "Create Image Complete"

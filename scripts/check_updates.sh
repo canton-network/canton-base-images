@@ -21,7 +21,7 @@ Checks upstream sources for newer releases of:
 - TZDB (IANA time zone database)
 - OpenJDK Temurin 21 and 25 (Linux x64/aarch64)
 - Tini (GitHub releases)
-- NodeJS (latest LTS release within the current major version)
+- NodeJS 24 and 26 (latest LTS release within each current major version)
 
 Exit codes:
   0: No updates found or ran with --json
@@ -149,7 +149,7 @@ check_jemalloc() {
 check_node() {
   local url="https://nodejs.org/dist/index.json"
   # Only consider LTS releases within the major version currently in use
-  local major="${NODEJS_VERSION%%.*}"; major="${major#v}"
+  local major="${1%%.*}"; major="${major#v}"
   local latest; latest=$(curl_get "$url" | jq -r --arg m "v${major}." '[.[] | select(.lts != false and (.version | startswith($m)))] | sort_by(.date) | .[-1].version // empty' | sed 's/^v//') || true
   echo "$latest"
 }
@@ -168,6 +168,7 @@ URLS[cacert]="https://curl.se/docs/caextract.html"
 URLS[screen]="https://ftp.gnu.org/gnu/screen/"
 URLS[jemalloc]="https://github.com/jemalloc/jemalloc/releases"
 URLS[node]="https://nodejs.org/dist/"
+URLS[node26]="https://nodejs.org/dist/"
 
 CURRENT[busybox]="$BUSYBOX_VERSION"
 CURRENT[glibc]="$GLIBC_VERSION"
@@ -181,6 +182,7 @@ CURRENT[cacert]="$CACERT_VERSION"
 CURRENT[screen]="$SCREEN_VERSION"
 CURRENT[jemalloc]="$JEMALLOC_VERSION"
 CURRENT[node]="$NODEJS_VERSION"
+CURRENT[node26]="$NODEJS26_VERSION"
 
 LATEST[busybox]=$(check_busybox || true)
 LATEST[glibc]=$(check_glibc || true)
@@ -193,7 +195,8 @@ LATEST[tini]=$(check_tini || true)
 LATEST[cacert]=$(check_cacert || true)
 LATEST[screen]=$(check_screen || true)
 LATEST[jemalloc]=$(check_jemalloc || true)
-LATEST[node]=$(check_node || true)
+LATEST[node]=$(check_node "$NODEJS_VERSION" || true)
+LATEST[node26]=$(check_node "$NODEJS26_VERSION" || true)
 
 # Normalize Tini to include leading v for output consistency
 if [[ -n ${LATEST[tini]} ]]; then LATEST[tini]="${LATEST[tini]}"; fi
@@ -203,7 +206,7 @@ updates_found=0
 if [[ $JSON -eq 1 ]]; then
   printf '{"components":{'
   first=1
-  for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert screen jemalloc node; do
+  for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert screen jemalloc node node26; do
     cur=${CURRENT[$k]:-}
     lat=${LATEST[$k]:-}
     url=${URLS[$k]}
@@ -229,7 +232,7 @@ if [[ $JSON -eq 1 ]]; then
   exit 0
 else
   printf "%-20s\t%-10s\t%-10s\t%-10s\t%-10s\n" "Component" "Current" "Latest" "Update"  "URL"
-  for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert screen jemalloc node; do
+  for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert screen jemalloc node node26; do
     cur=${CURRENT[$k]:-}
     lat=${LATEST[$k]:-}
     url=${URLS[$k]}

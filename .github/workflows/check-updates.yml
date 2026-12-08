@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: canton-network-canton-base-images
+    runs-on: 0.30usd-04cpu-015gb-beta
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
@@ -32,7 +32,7 @@ jobs:
           # Minimal parsing without jq
           any=false
           table="| Component | Current | Latest | Update |\n|---|---|---|---|\n"
-          for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert; do
+          for k in busybox glibc ncurses bash tzdb openjdk openjdk25 tini cacert node node26; do
             cur=$(grep -o '"'"$k"'":{"current":"[^"]*' updates.json | sed -E 's/.*current":"([^"]*).*/\1/')
             lat=$(grep -o '"'"$k"'":{"current":"[^"]*","latest":"[^"]*' updates.json | sed -E 's/.*latest":"([^"]*).*/\1/')
             upd=$(grep -oE '"'"$k"'":{"current":"[^"]*","latest":"[^"]*","update":(true|false)' updates.json | sed -E 's/.*"update":(true|false).*/\1/')

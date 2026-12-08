@@ -48,9 +48,17 @@ IMAGE_VERSION=""
 
 # Architecture mappings
 declare -A tini_map
-declare -A nodejs_map
 tini_map=(["amd64"]="tini-amd64" ["arm64"]="tini-arm64")
-nodejs_map=(["amd64"]="${NODEJS_X86_NAME}" ["arm64"]="${NODEJS_ARM_NAME}")
+
+# Node.js archives keyed by "<major>_<arch>"; versions keyed by major.
+# Node.js 24 uses the historical NODEJS artifacts.json key (default node image).
+declare -A nodejs_archive_map
+declare -A nodejs_version_map
+nodejs_archive_map=(
+    ["24_amd64"]="${NODEJS_X86_NAME}" ["24_arm64"]="${NODEJS_ARM_NAME}"
+    ["26_amd64"]="${NODEJS26_X86_NAME}" ["26_arm64"]="${NODEJS26_ARM_NAME}"
+)
+nodejs_version_map=(["24"]="${NODEJS_VERSION}" ["26"]="${NODEJS26_VERSION}")
 
 # JDK archives keyed by "<major>_<arch>"; versions keyed by major.
 # JDK 21 uses the historical OPENJDK artifacts.json key (default jdk image).
@@ -106,8 +114,10 @@ VARIANT DETAILS:
     base:     minimal + bash + ncurses + busybox (minimal)
     jdk:      base + JDK 21 + tini + tzdb + CA certs (also tagged jdk21)
     jdk25:    base + JDK 25 + tini + tzdb + CA certs
-    node:     base + Node.js + tini + tzdb + CA certs
-    node-slim: node without npm, npx and corepack
+    node:     base + Node.js 24 + tini + tzdb + CA certs (also tagged node24)
+    node-slim: node without npm, npx and corepack (also tagged node24-slim)
+    node26:   base + Node.js 26 + tini + tzdb + CA certs
+    node26-slim: node26 without npm, npx and corepack
     full:      jdk with complete libraries and busybox
 
 EOF
@@ -252,13 +262,19 @@ validate_prerequisites() {
         fi
     fi
 
-    if [[ "$VARIANT" == "node" || "$VARIANT" == "node-slim" ]]; then
+    local node_major=""
+    case "$VARIANT" in
+        node|node-slim)     node_major="24" ;;
+        node26|node26-slim) node_major="26" ;;
+    esac
+
+    if [[ -n "$node_major" ]]; then
         # Check Node.js
-        if [[ $BUILD_AMD64 -eq 1 ]] && [[ ! -f "${SOURCE_DIR}/${nodejs_map[amd64]}" ]]; then
-            missing_components+=("Node.js (amd64)")
+        if [[ $BUILD_AMD64 -eq 1 ]] && [[ ! -f "${SOURCE_DIR}/${nodejs_archive_map[${node_major}_amd64]}" ]]; then
+            missing_components+=("Node.js ${node_major} (amd64)")
         fi
-        if [[ $BUILD_ARM64 -eq 1 ]] && [[ ! -f "${SOURCE_DIR}/${nodejs_map[arm64]}" ]]; then
-            missing_components+=("Node.js (arm64)")
+        if [[ $BUILD_ARM64 -eq 1 ]] && [[ ! -f "${SOURCE_DIR}/${nodejs_archive_map[${node_major}_arm64]}" ]]; then
+            missing_components+=("Node.js ${node_major} (arm64)")
         fi
 
         # Check tini
@@ -682,14 +698,18 @@ install_jdk() {
         -C "${rootfs_dir}/usr/java/"
 }
 
-# Install Node.js (node, node-slim variants). Optional third argument "slim"
-# skips npm, npx and corepack.
+# Install Node.js (node, node-slim, node26, node26-slim variants). Optional
+# third argument selects the Node.js major version (default: 24); optional
+# fourth argument "slim" skips npm, npx and corepack.
 install_node() {
     local rootfs_dir="$1"
     local arch="$2"
-    local flavor="${3:-full}"
+    local major="${3:-24}"
+    local flavor="${4:-full}"
+    local version="${nodejs_version_map[$major]}"
+    local archive="${nodejs_archive_map[${major}_${arch}]}"
 
-    jq --arg version "$NODEJS_VERSION" '.components += [{
+    jq --arg version "$version" '.components += [{
         "bom-ref": "nodejs",
         "type": "library",
         "name": "nodejs",
@@ -706,7 +726,7 @@ install_node() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
-    log "Installing Node.js for ${arch}..."
+    log "Installing Node.js ${major} (${version}) for ${arch}..."
     mkdir -p "${rootfs_dir}/usr/"
     local tar_excludes=()
     if [[ "$flavor" == "slim" ]]; then
@@ -716,7 +736,7 @@ install_node() {
             --exclude='*/lib/node_modules/npm' --exclude='*/lib/node_modules/corepack'
         )
     fi
-    tar --strip-components=1 -xJf "${SOURCE_DIR}/${nodejs_map[$arch]}" \
+    tar --strip-components=1 -xJf "${SOURCE_DIR}/${archive}" \
         "${tar_excludes[@]}" \
         -C "${rootfs_dir}/usr"
 }
@@ -1064,10 +1084,16 @@ build_rootfs_arch() {
                 install_jdk "${rootfs_dir}" "${arch}" 25
                 ;;
             "install_node")
-                install_node "${rootfs_dir}" "${arch}"
+                install_node "${rootfs_dir}" "${arch}" 24
                 ;;
             "install_node_slim")
-                install_node "${rootfs_dir}" "${arch}" slim
+                install_node "${rootfs_dir}" "${arch}" 24 slim
+                ;;
+            "install_node26")
+                install_node "${rootfs_dir}" "${arch}" 26
+                ;;
+            "install_node26_slim")
+                install_node "${rootfs_dir}" "${arch}" 26 slim
                 ;;
             "install_libstdc++")
                 install_libstdc++ "${rootfs_dir}" "${arch}"
