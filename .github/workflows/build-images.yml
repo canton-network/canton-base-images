@@ -12,7 +12,7 @@ on:
 
 jobs:
   trigger-build:
-    runs-on: canton-network-canton-base-images
+    runs-on: 0.30usd-04cpu-015gb-beta
     steps:
       - name: "DEBUG: Log event context"
         env:

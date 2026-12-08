@@ -190,7 +190,7 @@ build_arch() {
         return 1
     fi
 
-    log "Building libstdc++ for ${arch}..."
+    log "Building libstdc++ and libatomic for ${arch}..."
 
     pushd "$build_dir" > /dev/null
 
@@ -228,18 +228,18 @@ build_arch() {
 
     log "Running make for ${arch}..."
     if [[ $VERBOSE -eq 1 ]]; then
-        make -j"$JOBS" all-target-libstdc++-v3
+        make -j"$JOBS" all-target-libstdc++-v3 all-target-libatomic
     else
         log "  → Log: ${build_log}"
-        make -j"$JOBS" all-target-libstdc++-v3 >> "$build_log" 2>&1
+        make -j"$JOBS" all-target-libstdc++-v3 all-target-libatomic >> "$build_log" 2>&1
     fi
 
     log "Running make install for ${arch}..."
     if [[ $VERBOSE -eq 1 ]]; then
-        make install-target-libstdc++-v3
+        make install-target-libstdc++-v3 install-target-libatomic
     else
         log "  → Log: ${install_log}"
-        make install-target-libstdc++-v3 > "$install_log" 2>&1
+        make install-target-libstdc++-v3 install-target-libatomic > "$install_log" 2>&1
     fi
 
     popd > /dev/null
