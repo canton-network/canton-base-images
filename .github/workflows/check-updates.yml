@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: canton-network-canton-base-images
+    runs-on: 0.30usd-04cpu-015gb-beta
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
