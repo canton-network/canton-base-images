@@ -483,6 +483,63 @@ install_busybox() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
+    add_busybox_vex "${rootfs_dir}" "$use_full"
+}
+
+# Record the busybox security patches (patches/busybox/<version>/patches.json) in the SBOM:
+#  - component.pedigree.patches lists every applied patch
+#  - an embedded CycloneDX VEX entry per CVE:
+#      resolved_with_pedigree  the patched code is built into this variant
+#      not_affected            the vulnerable applet is not compiled into this variant
+add_busybox_vex() {
+    local rootfs_dir="$1"
+    local use_full="$2"
+    local patches_json="${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}/patches.json"
+    local config_file="${WORK_DIR}/config/busybox.config"
+    [[ $use_full -eq 1 ]] && config_file="${WORK_DIR}/config/busybox.full.config"
+
+    if [[ ! -f "$patches_json" ]]; then
+        log "No busybox patch metadata for ${BUSYBOX_VERSION}, skipping VEX"
+        return 0
+    fi
+
+    # Names of the CONFIG_ options enabled in this variant's busybox build
+    local enabled_json
+    enabled_json=$(grep -oE '^CONFIG_[A-Z0-9_]+=y' "$config_file" | sed 's/=y$//' | jq -R . | jq -s .)
+
+    local sbom="${rootfs_dir}/etc/sbom.cdx.json"
+    jq --slurpfile meta "$patches_json" --argjson enabled "$enabled_json" '
+        ($meta[0].patches) as $patches
+        | (.components |= map(
+            if ."bom-ref" == "busybox" then
+              .pedigree.patches = [ $patches[] | {
+                  "type": (if .origin == "upstream" then "cherry-pick" else "backport" end),
+                  "diff": { "url": .url },
+                  "resolves": [ { "type": "security",
+                                  "id": .cve,
+                                  "name": .title,
+                                  "description": .description,
+                                  "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + .cve) } } ]
+                } ]
+            else . end))
+        | .vulnerabilities += [ $patches[] | . as $p
+            | ($enabled | index($p.config)) as $built
+            | {
+                "id": $p.cve,
+                "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $p.cve) },
+                "description": ($p.title + ". " + $p.description),
+                "analysis": (
+                  if $built != null then {
+                    "state": "resolved_with_pedigree",
+                    "detail": ("Fixed by " + $p.file + " (" + $p.origin + " patch), applied to the busybox " + $meta[0].version + " source before compiling.")
+                  } else {
+                    "state": "not_affected",
+                    "justification": "code_not_present",
+                    "detail": ("This variant is built without " + $p.config + ", so the vulnerable code is not compiled in. The patch is still applied to the source.")
+                  } end),
+                "affects": [ { "ref": "busybox" } ]
+              } ]
+    ' "$sbom" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "$sbom"
 }
 
 # Install bash (base, jdk, full variants)

@@ -238,6 +238,27 @@ extract_source() {
 
     log "Extracting busybox source to ${variant}..."
     tar --strip-components=1 -C "$build_dir" -xf "${SOURCE_DIR}/${BUSYBOX_NAME}"
+
+    apply_patches "$build_dir" "$variant"
+}
+
+# Apply security patches from patches/busybox/<version>/*.patch (in sorted order)
+apply_patches() {
+    local build_dir="$1"
+    local variant="$2"
+    local patch_dir="${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}"
+
+    if [[ ! -d "$patch_dir" ]]; then
+        log "No patches for busybox ${BUSYBOX_VERSION}, skipping..."
+        return 0
+    fi
+
+    local patch_file
+    for patch_file in "$patch_dir"/*.patch; do
+        [[ -e "$patch_file" ]] || continue
+        log "Applying ${patch_file##*/} to ${variant}..."
+        patch -p1 --batch -d "$build_dir" < "$patch_file"
+    done
 }
 
 # Setup config for build

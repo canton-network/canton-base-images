@@ -1,0 +1,51 @@
+{
+  "component": "busybox",
+  "version": "1.38.0",
+  "patches": [
+    {
+      "file": "0001-tftpd-CVE-2026-136411.patch",
+      "cve": "CVE-2026-136411",
+      "config": "CONFIG_TFTPD",
+      "title": "tftpd: absolute path traversal",
+      "description": "tftpd started without a DIR argument allowed unauthenticated remote access to files outside any intended directory. Fixed by making the DIR argument work for non-root users and stripping the leading '/'.",
+      "origin": "upstream",
+      "url": "https://git.busybox.net/busybox/commit/?id=b67f7b7d14ac98ca84491718d364b955d21a9cd5"
+    },
+    {
+      "file": "0002-ash-ifsbreakup-CVE-2026-38754.patch",
+      "cve": "CVE-2026-38754",
+      "config": "CONFIG_ASH",
+      "title": "ash: out-of-bounds read in ifsbreakup()",
+      "description": "Stale IFS region state survived an error longjmp, so a later expansion could read past the current stack block. Fixed by calling ifsfree() when expansion-related handlers catch EXERROR.",
+      "origin": "upstream",
+      "url": "https://git.busybox.net/busybox/commit/?id=a448b6d5b21e5b21249391389b6f0551d9bea136"
+    },
+    {
+      "file": "0003-ash-evalfun-stack-overflow-CVE-2026-38755.patch",
+      "cve": "CVE-2026-38755",
+      "config": "CONFIG_ASH",
+      "title": "ash: stack overflow in evalfun()",
+      "description": "Unbounded recursion of shell functions exhausted the process stack. Fixed by limiting function call depth and raising a normal shell error.",
+      "origin": "debian",
+      "url": "https://lists.busybox.net/pipermail/busybox/2026-June/092354.html"
+    },
+    {
+      "file": "0004-awk-awk_sub-use-after-free-CVE-2026-38753.patch",
+      "cve": "CVE-2026-38753",
+      "config": "CONFIG_AWK",
+      "title": "awk: use-after-free in awk_sub()",
+      "description": "The replacement string pointed into awk variable storage that as_regex() could change. Fixed by copying the replacement string before evaluating the regex.",
+      "origin": "debian",
+      "url": "https://lists.busybox.net/pipermail/busybox/2026-June/092352.html"
+    },
+    {
+      "file": "0005-awk-evaluate-stack-overflow-CVE-2026-38752.patch",
+      "cve": "CVE-2026-38752",
+      "config": "CONFIG_AWK",
+      "title": "awk: stack overflow in evaluate()",
+      "description": "Unbounded recursion of awk functions exhausted the process stack. Fixed by limiting function call depth and reporting a normal awk error.",
+      "origin": "debian",
+      "url": "https://lists.busybox.net/pipermail/busybox/2026-June/092351.html"
+    }
+  ]
+}
