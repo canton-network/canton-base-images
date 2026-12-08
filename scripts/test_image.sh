@@ -28,7 +28,7 @@ Usage: ${SCRIPT_NAME} --variant VARIANT --tag IMAGE_TAG [OPTIONS]
 Run functional tests against a container image variant.
 
 OPTIONS:
-  --variant NAME       Variant to test (minimal, base, jdk, jdk25, full, node, node-slim)
+  --variant NAME       Variant to test (minimal, base, jdk, jdk25, full, node, node-slim, node26, node26-slim)
   --tag IMAGE_TAG      Docker image tag to test
   --platform PLATFORM  Platform to test (e.g., linux/amd64, linux/arm64)
   --no-fail-fast       Continue testing even after failures
@@ -246,11 +246,12 @@ test_full() {
 
 # Node variant tests
 test_node() {
+  local major="${1:-}"
   log "Testing node variant specifics..."
 
   # Node.js
   run_test "node: exists" /bin/bash -c "command -v node"
-  run_test_with_output "node: version" "v" /usr/bin/node --version
+  run_test_with_output "node: version" "v${major}" /usr/bin/node --version
   run_test_with_output "node: executes script" "Hello from Node" /bin/bash -c "node -e 'console.log(\"Hello from Node\")'"
   run_test "npm: exists" /bin/bash -c "command -v npm"
   run_test_with_output "npm: version" "" /bin/bash -c "npm --version"
@@ -260,10 +261,11 @@ test_node() {
 
 # Node slim variant tests (node without npm, npx and corepack)
 test_node_slim() {
+  local major="${1:-}"
   log "Testing node-slim variant specifics..."
 
   run_test "node: exists" /bin/bash -c "command -v node"
-  run_test_with_output "node: version" "v" /usr/bin/node --version
+  run_test_with_output "node: version" "v${major}" /usr/bin/node --version
   run_test_with_output "node: executes script" "Hello from Node" /bin/bash -c "node -e 'console.log(\"Hello from Node\")'"
   run_test "npm: not present" /bin/bash -c "! command -v npm"
   run_test "npx: not present" /bin/bash -c "! command -v npx"
@@ -313,11 +315,19 @@ main() {
       ;;
     node)
       test_core
-      test_node
+      test_node 24
       ;;
     node-slim)
       test_core
-      test_node_slim
+      test_node_slim 24
+      ;;
+    node26)
+      test_core
+      test_node 26
+      ;;
+    node26-slim)
+      test_core
+      test_node_slim 26
       ;;
     *)
       err "Unknown variant: $VARIANT"
