@@ -200,20 +200,18 @@ setup_directories() {
         log "Applying bash patches..."
         pushd "$BASH_SOURCE_DIR" > /dev/null
         
-        local BASH_MAJOR_MINOR_VERSION="${BASH_VERSION%.*}"
-        local BASH_PATCH_NAME_PREFIX="bash${BASH_MAJOR_MINOR_VERSION//.}"
-
-        for i in $(seq -f "%03g" 1 99); do
-            local patch_name="${BASH_PATCH_NAME_PREFIX}-${i}"
-            local patch_file="${SOURCE_DIR}/${patch_name}"
-            if [[ -f "$patch_file" ]]; then
-                log "Applying ${patch_name}"
-                patch -p0 < "${patch_file}"
-            else
-                log "No more patches found."
-                break
-            fi
-        done
+        # Patches live in patches/bash/<version>/ (see patches/README.md)
+        local patch_dir="${WORK_DIR}/patches/bash/${BASH_VERSION}"
+        if [[ -d "$patch_dir" ]]; then
+            local patch_file
+            for patch_file in "$patch_dir"/*.patch; do
+                [[ -e "$patch_file" ]] || continue
+                log "Applying ${patch_file##*/}"
+                patch -p0 --batch < "$patch_file"
+            done
+        else
+            log "No patches for bash ${BASH_VERSION}, skipping..."
+        fi
         popd > /dev/null
     else
         log "Source already extracted, skipping..."
