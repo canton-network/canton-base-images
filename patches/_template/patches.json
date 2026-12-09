@@ -5,6 +5,7 @@
     {
       "file": "0001-short-description-CVE-YYYY-NNNNN.patch",
       "cve": "CVE-YYYY-NNNNN",
+      "also_fixes": ["CVE-YYYY-MMMMM (optional: other CVEs the same patch fixes)"],
       "config": "CONFIG_OPTION_THAT_COMPILES_THE_CODE",
       "title": "<applet or function>: <one-line bug summary>",
       "description": "<What the bug is and how the patch fixes it, in 1-2 sentences.>",

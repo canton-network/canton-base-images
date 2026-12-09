@@ -49,15 +49,15 @@ for dir in "${PATCHES_DIR}"/*/*/; do
     done < <(jq -r '.patches[].file' "${json}")
 
     # Required fields, CVE format, CVE mentioned in the README.
-    while IFS=$'\t' read -r f cve missing; do
+    while IFS=$'\t' read -r f cves missing; do
         [[ -z "${missing}" ]] || fail "${name}: ${f} is missing field(s): ${missing}"
-        if [[ -n "${cve}" ]]; then
+        for cve in ${cves}; do
             [[ "${cve}" =~ ^CVE-[0-9]{4}-[0-9]+$ ]] || fail "${name}: ${f} has a malformed cve '${cve}'"
             if [[ -f "${readme}" ]] && ! grep -q -- "${cve}" "${readme}"; then
                 fail "${name}: README.md does not mention ${cve}"
             fi
-        fi
-    done < <(jq -r '.patches[] | [.file, (.cve // ""),
+        done
+    done < <(jq -r '.patches[] | [.file, (([.cve // empty] + (.also_fixes // [])) | join(" ")),
         ([("title","description","origin","url") as $k | select((.[$k] // "") == "") | $k] | join(","))] | @tsv' "${json}")
 done
 

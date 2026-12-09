@@ -492,7 +492,7 @@ install_busybox() {
 
 # Record the security patches listed in a patches.json (see patches/README.md) in the SBOM:
 #  - component.pedigree.patches lists every applied patch
-#  - for patches with a "cve", an embedded CycloneDX VEX entry:
+#  - for patches with a "cve" (plus any "also_fixes" CVE ids it fixes too), an embedded CycloneDX VEX entry:
 #      resolved_with_pedigree  the patched code is built into this variant
 #      not_affected            the vulnerable code is not compiled into this variant
 #    A patch with a "not_affected" {justification, detail} object is always not_affected.
@@ -524,8 +524,9 @@ add_patch_vex() {
                   "type": (if .origin == "upstream" and has("cve") then "cherry-pick" else "backport" end),
                   "diff": { "url": .url },
                   "resolves": [ (if has("cve") then
-                                    { "type": "security", "id": .cve, "name": .title, "description": .description,
-                                      "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + .cve) } }
+                                    ([.cve] + (.also_fixes // []))[] as $id
+                                    | { "type": "security", "id": $id, "name": .title, "description": .description,
+                                      "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) } }
                                  else
                                     { "type": "defect", "id": .id, "name": .title, "description": .description }
                                     + (if has("bug_url") then { "source": { "name": "upstream bug report", "url": .bug_url } } else {} end)
@@ -533,10 +534,11 @@ add_patch_vex() {
                 } ]
             else . end))
         | .vulnerabilities += [ $patches[] | select(has("cve")) | . as $p
+            | ([$p.cve] + ($p.also_fixes // []))[] as $id
             | (($p.config // null) as $c | $c == null or ($enabled | index($c)) != null) as $built
             | {
-                "id": $p.cve,
-                "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $p.cve) },
+                "id": $id,
+                "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) },
                 "description": ($p.title + ". " + $p.description),
                 "analysis": (
                   if ($p | has("not_affected")) then {

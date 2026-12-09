@@ -24,7 +24,7 @@ Already-extracted build trees are not re-patched; use `--clean` after adding pat
 1. Put the file in `patches/<application>/<version>/` as `NNNN-description-CVE-ID.patch` (next number in order).
    For a new application or version, copy `patches/_template/` first (`README.md` and `patches.json`).
 2. Add an entry to that directory's `patches.json`. Required: `file`, `title`, `description`, `origin`, `url`.
-   Add `cve` when there is one, `config` (the `CONFIG_*` option that builds the code, busybox only) and
+   Add `cve` when there is one (`also_fixes` lists further CVEs fixed by the same patch), `config` (the `CONFIG_*` option that builds the code, busybox only) and
    `not_affected` when a variant cannot be affected. See `_template/patches.json`.
 3. Record how the patch was qualified in that directory's `README.md`: where the text came from, how it was
    matched to the CVE, edits made, what was built and tested. Add a row to its provenance table and a row
@@ -73,9 +73,11 @@ were dropped (0011 is `iconvdata/uhc.c` only).
 | 0010-scanf-wide | CVE-2026-115819 | `063fdd4c7e` |
 | 0011-iconvdata-uhc | CVE-2026-121757 | `a19add984c` |
 | 0012-intl-output-charset | CVE-2026-136270 | `360590d3b2` (master; not yet on the 2.44 branch) |
+| 0013-misc-tdelete | CVE-2026-19542 | `d6ff274313` |
+| 0014-elf-origin-at-secure | CVE-2026-86805, CVE-2026-95818 | `6b48c0b29c` |
+| 0015-posix-glob | CVE-2026-126765 | `809fd7179d` |
+| 0016-iconv-iso-2022-cn-ext | CVE-2026-121758 | `625054f30f` |
+| 0017-iconvdata-ibm1390 | CVE-2026-124024 | `18d998ebe1` (matched by description) |
+| 0018-wcrtomb-cp1255 | CVE-2026-146838 | `622b721b23` (master; not yet on the 2.44 branch) |
 
-Other security-looking fixes on that branch have no CVE id yet and are not included: glob double
-free (`809fd7179d`, BZ 34993), iconv IBM1390/IBM1399 (`18d998ebe1`), ISO-2022-CN-EXT
-(`625054f30f`), tdelete out-of-bounds write (`d6ff274313`), `_dl_exception_create_format`
-(`d64d0b800d`), powerpc loader error messages (`d3528b8e93`), `$ORIGIN` in AT_SECURE
-(`6b48c0b29c`), fts length overflows (`534e36bbf7`, `d1e132966e`).
+Remaining gaps (CVEs with no fix available, other branch commits) are in `glibc/2.44/README.md`.

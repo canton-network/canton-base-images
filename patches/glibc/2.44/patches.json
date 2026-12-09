@@ -111,6 +111,63 @@
       "origin": "upstream",
       "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=360590d3b2339f1418e82806c334a3dffc7313e7",
       "bug_url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD"
+    },
+    {
+      "file": "0013-misc-tdelete-out-of-bounds-write-CVE-2026-19542.patch",
+      "cve": "CVE-2026-19542",
+      "title": "tdelete: stack out-of-bounds write during tree rebalancing",
+      "description": "tdelete kept its parent-node stack in an alloca array and, in two rebalancing branches, pushed an entry without checking capacity, writing one pointer past the end for a tree of about a million nodes. Fixed by allocating the maximum array sizes directly (no alloca) with asserts guarding the bound.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=d6ff274313d79feb864cc10eb775b91c817a67e9",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34506"
+    },
+    {
+      "file": "0014-elf-origin-at-secure-CVE-2026-86805-CVE-2026-95818.patch",
+      "cve": "CVE-2026-86805",
+      "also_fixes": [
+        "CVE-2026-95818"
+      ],
+      "title": "AT_SECURE programs may load attacker-controlled code via $ORIGIN, and overflow a buffer in $ORIGIN processing",
+      "description": "The dynamic loader did not safely handle a normalized $ORIGIN rpath in AT_SECURE (setuid) programs, which could load attacker-controlled code or overflow a buffer. Fixed by opening the normalized $ORIGIN rpath in AT_SECURE programs. One upstream commit fixes both CVEs (GLIBC-SA-2026-0022 and -0023).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=6b48c0b29c359dfa84c09c32373a48c8f663c304",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34360"
+    },
+    {
+      "file": "0015-posix-glob-double-free-CVE-2026-126765.patch",
+      "cve": "CVE-2026-126765",
+      "title": "glob: double free after allocation failure",
+      "description": "glob could free the same heap block twice when a memory allocation failed. Fixed by correcting the cleanup path.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=809fd7179d4391debd553459e58c414ef59a32c8",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34993"
+    },
+    {
+      "file": "0016-iconv-iso-2022-cn-ext-so-CVE-2026-121758.patch",
+      "cve": "CVE-2026-121758",
+      "title": "iconv ISO-2022-CN-EXT: decoder may read past input",
+      "description": "On an invalid byte sequence such as '\\x0e' the decoder advanced its read pointer twice, so it could read past the end of the input buffer. Fixed by handling SO without a designation correctly.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=625054f30f",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34774"
+    },
+    {
+      "file": "0017-iconvdata-ibm1390-ibm1399-overread-CVE-2026-124024.patch",
+      "cve": "CVE-2026-124024",
+      "title": "iconv IBM1390/IBM1399: encoders may read past input",
+      "description": "When converting UCS-4 to IBM1390 or IBM1399, a combining base character made the encoder look 4 bytes ahead without checking the buffer end. Fixed by correcting the bounds check. The advisory lists no fix commit, so this commit was matched to the CVE by its description.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=18d998ebe1",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34914"
+    },
+    {
+      "file": "0018-wcrtomb-cp1255-mb-cur-max-CVE-2026-146838.patch",
+      "cve": "CVE-2026-146838",
+      "title": "wcrtomb/wcsrtombs: buffer overflow with the CP1255 charset",
+      "description": "MB_CUR_MAX was set to 1 for CP1255 (and CP1258), so output buffers sized with MB_CUR_MAX could overflow. Fixed in the charmaps. Only the yi_US locale uses CP1255. Taken from master (fix is in 2.45, not on release/2.44/master).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=622b721b2376ca512bcc4e671c26f1de9555d9a8",
+      "bug_url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD"
     }
   ]
 }
