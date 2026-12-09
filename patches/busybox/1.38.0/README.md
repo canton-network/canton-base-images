@@ -24,6 +24,9 @@ A patch went in only if all of these held:
 | 0004-awk-awk_sub | CVE-2026-38753 | `sources.debian.org`, same package, `debian/patches/awk-fix-use-after-free-in-awk_sub-CVE-2026-38753.patch` | Same as above. Header origin: `.../2026-June/092352.html`. |
 | 0005-awk-evaluate | CVE-2026-38752 | `sources.debian.org`, same package, `debian/patches/awk-fix-stack-overflow-in-evaluate-CVE-2026-38752.patch` | Same as above. Header origin: `.../2026-June/092351.html`. This CVE did not appear in the NVD/aggregator results I found first. It was added because Debian's changelog lists it alongside the other three. |
 
+### Disabled TFTP
+Patch 0001-tftpd was applied to the code, but TFTP has been disabled in the configuration for all images.
+
 ### Why 0003-0005 come from Debian and not from a busybox commit
 
 At the time there was no commit hash for these three in the upstream git tree I could reach. They exist
