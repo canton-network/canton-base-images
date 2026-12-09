@@ -1,0 +1,27 @@
+{
+  "component": "<bom-ref of the component, e.g. busybox>",
+  "version": "<version directory name, e.g. 1.38.0>",
+  "patches": [
+    {
+      "file": "0001-short-description-CVE-YYYY-NNNNN.patch",
+      "cve": "CVE-YYYY-NNNNN",
+      "config": "CONFIG_OPTION_THAT_COMPILES_THE_CODE",
+      "title": "<applet or function>: <one-line bug summary>",
+      "description": "<What the bug is and how the patch fixes it, in 1-2 sentences.>",
+      "origin": "upstream | debian | <other distro or author>",
+      "url": "<canonical link to the commit, mailing-list post or distro patch>"
+    },
+    {
+      "file": "0002-patch-that-does-not-apply-to-this-architecture-CVE-YYYY-NNNNN.patch",
+      "cve": "CVE-YYYY-NNNNN",
+      "title": "<...>",
+      "description": "<...>",
+      "origin": "upstream",
+      "url": "<...>",
+      "not_affected": {
+        "justification": "code_not_present",
+        "detail": "<why this build is not affected, e.g. PowerPC-only code>"
+      }
+    }
+  ]
+}

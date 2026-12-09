@@ -19,6 +19,20 @@ whenever you add a patch.
 
 Already-extracted build trees are not re-patched; use `--clean` after adding patches.
 
+## Adding a patch
+
+1. Put the file in `patches/<application>/<version>/` as `NNNN-description-CVE-ID.patch` (next number in order).
+   For a new application or version, copy `patches/_template/` first (`README.md` and `patches.json`).
+2. Add an entry to that directory's `patches.json`. Required: `file`, `title`, `description`, `origin`, `url`.
+   Add `cve` when there is one, `config` (the `CONFIG_*` option that builds the code, busybox only) and
+   `not_affected` when a variant cannot be affected. See `_template/patches.json`.
+3. Record how the patch was qualified in that directory's `README.md`: where the text came from, how it was
+   matched to the CVE, edits made, what was built and tested. Add a row to its provenance table and a row
+   here to the table for the version.
+4. Run `./scripts/validate_patches.sh`. It checks that every patch has an entry and vice versa, that required
+   fields are present, and that the README mentions each CVE.
+5. Rebuild with `--clean` and confirm the patch applies and the component builds.
+
 ## busybox/1.38.0
 
 | Patch | CVE | Source |
