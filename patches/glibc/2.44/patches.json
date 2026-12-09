@@ -102,6 +102,15 @@
       "origin": "upstream",
       "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=a19add984c222ca8da3a788990126a05e358b97f",
       "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=35016"
+    },
+    {
+      "file": "0012-intl-output-charset-at-secure-CVE-2026-136270.patch",
+      "cve": "CVE-2026-136270",
+      "title": "intl: OUTPUT_CHARSET not ignored in AT_SECURE programs",
+      "description": "OUTPUT_CHARSET was passed to setuid programs, so an invoker could pick a non-ASCII-compatible charset and inject printf directives into translated messages. Fixed by adding it to UNSECURE_ENVVARS and reading it with __libc_secure_getenv. Taken from master (fix is in 2.45, not yet on release/2.44).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=360590d3b2339f1418e82806c334a3dffc7313e7",
+      "bug_url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD"
     }
   ]
 }

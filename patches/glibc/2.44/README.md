@@ -40,8 +40,18 @@ is a single 258 KB diff with no per-CVE mapping.
 | 0009 | CVE-2026-100290 | `fcfb867c58` | regex double free after an allocation failure |
 | 0010 | CVE-2026-115819 | `063fdd4c7e` | wide `scanf` `%s`/`%[` writes a double null terminator |
 | 0011 | CVE-2026-121757 | `a19add984c` | iconv UHC/CP949 advances the read pointer twice on a decode error |
+| 0012 | CVE-2026-136270 | `360590d3b2` (**master**, fixed in 2.45) | `OUTPUT_CHARSET` not stripped for AT_SECURE programs (advisory GLIBC-SA-2026-0033) |
 
 (The master hashes for the others are in each patch's `cherry picked from` trailer.)
+
+### 0012 comes from master, not the 2.44 branch
+
+Advisory GLIBC-SA-2026-0033 (public 2026-12-08, NVD record CVE-2026-136270) lists the fix commit `360590d3b2` for 2.45
+only; it was not on `release/2.44/master` when added. The patch is the upstream commit as served by
+`sourceware.org` (`commitdiff_plain`), unedited, two files: `intl/dcigettext.c` and `sysdeps/generic/unsecvars.h`.
+It applies cleanly after 0001-0011. The bug only matters for setuid/setgid programs; none were found in how these
+images are built, so exposure is probably low. When upstream cherry-picks it to `release/2.44/master` and the
+version is bumped, drop this patch if the release contains it.
 
 ## Edits made while extracting
 
@@ -53,7 +63,7 @@ is a single 258 KB diff with no per-CVE mapping.
 
 ## SBOM state
 
-- 0001-0006 and 0008-0011 are `resolved_with_pedigree`.
+- 0001-0006, 0008-0012 are `resolved_with_pedigree`.
 - 0007 (PowerPC only) is `not_affected` with justification `code_not_present`, via the `not_affected` key in
   `patches.json`, because the images are amd64 and arm64. The patch is still applied (it is a no-op on those
   architectures).
@@ -68,7 +78,7 @@ is a single 258 KB diff with no per-CVE mapping.
 ## Known gaps
 
 Not in the 2.44 branch when checked, so affected and unpatched here: CVE-2026-86805 and CVE-2026-95818 (dynamic
-loader) and CVE-2026-136270 (`OUTPUT_CHARSET` in setuid programs). Debian lists fixes for the first two on the 2.43
+loader). Debian lists fixes for the first two on the 2.43
 branch only.
 
 Security-looking branch commits with no CVE id yet, not included: glob double free `809fd7179d`,

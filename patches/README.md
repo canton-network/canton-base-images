@@ -72,6 +72,7 @@ were dropped (0011 is `iconvdata/uhc.c` only).
 | 0009-regex-double-free | CVE-2026-100290 | `fcfb867c58` |
 | 0010-scanf-wide | CVE-2026-115819 | `063fdd4c7e` |
 | 0011-iconvdata-uhc | CVE-2026-121757 | `a19add984c` |
+| 0012-intl-output-charset | CVE-2026-136270 | `360590d3b2` (master; not yet on the 2.44 branch) |
 
 Other security-looking fixes on that branch have no CVE id yet and are not included: glob double
 free (`809fd7179d`, BZ 34993), iconv IBM1390/IBM1399 (`18d998ebe1`), ISO-2022-CN-EXT
