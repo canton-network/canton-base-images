@@ -18,8 +18,10 @@ After them `bash --version` reports 5.3.20.
 ## CVE status
 
 None of the 20 patches names a CVE, and I found no published CVE against bash 5.3 (Debian security tracker,
-stack.watch, CVEdetails). That is a negative result from limited sources. Two NVD entries, CVE-2026-53268 and
-CVE-2026-53221, came up in a search but NVD returned 403, so they were not checked.
+stack.watch, CVEdetails) and a keyword search of NVD on 2026-12-09. That is a negative result from those
+sources, not proof. Two ids that surfaced in an earlier web search, CVE-2026-53268 (netfilter `conntrack_irc`
+out-of-bounds read) and CVE-2026-53221 (`ip6_vti` tunnel lookup), were read on NVD and are Linux kernel bugs, not
+bash. They are not recorded here or in the SBOM.
 Because there is no CVE, `patches.json` has no `cve` field: the patches appear in the SBOM as
 `pedigree.patches` with type `defect` fix and there are **no VEX entries** for bash.
 
