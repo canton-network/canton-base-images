@@ -541,6 +541,10 @@ add_patch_vex() {
                 "id": $id,
                 "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) },
                 "description": ($p.title + ". " + $p.description),
+                "advisories": ( [ { "title": ("Fix applied (" + $p.origin + ")"), "url": ($p.patch_url // $p.url) } ]
+                                + [ ($p.references // [])[] | { "title": "Reference", "url": . } ]
+                                + (if $p.bug_url then [ { "title": "Bug report / advisory", "url": $p.bug_url } ] else [] end)
+                                | reduce .[] as $a ([]; if any(.[]; .url == $a.url) then . else . + [$a] end) ),
                 "analysis": (
                   if ($p | has("not_affected")) then {
                     "state": "not_affected",
