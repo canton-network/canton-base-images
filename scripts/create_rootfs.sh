@@ -495,6 +495,8 @@ install_busybox() {
 #  - for patches with a "cve" (plus any "also_fixes" CVE ids it fixes too), an embedded CycloneDX VEX entry:
 #      resolved_with_pedigree  the patched code is built into this variant
 #      not_affected            the vulnerable code is not compiled into this variant
+#  - pedigree patch "type" is the entry's optional "type" (CycloneDX: unofficial, monkey, backport, cherry-pick);
+#    default: cherry-pick for upstream patches with a cve, otherwise backport.
 #    A patch with a "not_affected" {justification, detail} object is always not_affected.
 #    A patch with a "config" key (e.g. CONFIG_AWK) is only "built" if that option is =y in
 #    the given config file. Patches without "config" are always built.
@@ -521,7 +523,7 @@ add_patch_vex() {
         | (.components |= map(
             if ."bom-ref" == $ref then
               .pedigree.patches = [ $patches[] | {
-                  "type": (if .origin == "upstream" and has("cve") then "cherry-pick" else "backport" end),
+                  "type": (.type // (if .origin == "upstream" and has("cve") then "cherry-pick" else "backport" end)),
                   "diff": { "url": (.patch_url // .url) },
                   "resolves": [ (if has("cve") then
                                     ([.cve] + (.also_fixes // []))[] as $id

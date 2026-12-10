@@ -28,6 +28,11 @@ Already-extracted build trees are not re-patched; use `--clean` after adding pat
    `not_affected` when a variant cannot be affected. See `_template/patches.json`.
    For a patch taken from a distro or elsewhere, set `patch_url` (the file actually applied), `references` and
    `source_note`; the SBOM then points `diff.url` at that file and lists the references on the issue.
+   Set `type` for the SBOM pedigree when the default is wrong. The default is `cherry-pick` for an `upstream`
+   patch with a CVE and `backport` otherwise. CycloneDX meanings: `cherry-pick` = a commit taken from another
+   branch of the same software; `backport` = code from a newer version applied to an older one; `unofficial` = not
+   written by the software's maintainers (e.g. an outside contributor's list post that has no maintainer commit);
+   `monkey` = changes runtime behavior.
 3. Record how the patch was qualified in that directory's `README.md`: where the text came from, how it was
    matched to the CVE, edits made, what was built and tested. Add a row to its provenance table and a row
    here to the table for the version.

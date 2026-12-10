@@ -35,7 +35,10 @@ upstream fix in 0002. Debian took those emails verbatim as quilt patches and kep
 `Origin:` line. I downloaded Debian's copies rather than scraping the list archive because they are
 already in `git format-patch` form, are the exact files Debian ships against 1.38.0, and keep the
 attribution in the header. The files here are byte-for-byte what Debian serves; nothing was edited.
-In the SBOM they are `pedigree.patches` of type `backport` (not `cherry-pick`) for that reason.
+In the SBOM they are `pedigree.patches` of type `unofficial`, set with `"type": "unofficial"` in `patches.json`.
+CycloneDX defines that as a patch not developed by the maintainers of the software being patched; these were written
+by an outside contributor and were not a maintainer commit. They are not `backport` (no code is taken from a newer
+release) and not `cherry-pick` (no upstream commit). If upstream later commits them, change the type.
 
 ## Caveats
 

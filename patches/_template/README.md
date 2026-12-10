@@ -22,8 +22,7 @@ YYYY-MM-DD") and what `patches.json` is for.>
 | 0001-... | CVE-YYYY-NNNNN | <exact URL or file path, upstream commit hash, or distro package + version + file name> | <what linked this patch to the CVE: commit message, distro changelog, advisory, ...> |
 
 Explain any patch that is **not** a direct upstream commit (for example taken from a distro): why that
-source was used, whether the file was edited, and its `pedigree` type (`cherry-pick` for upstream with a
-CVE, `backport` otherwise).
+source was used, whether the file was edited, and its `pedigree` type (set `type` in `patches.json`; see `patches/README.md`).
 
 ## Edits made to the patch
 

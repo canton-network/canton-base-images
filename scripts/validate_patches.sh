@@ -48,6 +48,11 @@ for dir in "${PATCHES_DIR}"/*/*/; do
         [[ -f "${dir}/${f}" ]] || fail "${name}: patches.json lists ${f} but the file does not exist"
     done < <(jq -r '.patches[].file' "${json}")
 
+    # Optional pedigree type must be a CycloneDX patch type.
+    while IFS= read -r t; do
+        fail "${name}: invalid type '${t}' (use unofficial, monkey, backport or cherry-pick)"
+    done < <(jq -r '.patches[] | select(has("type")) | .type | select(. as $t | ["unofficial","monkey","backport","cherry-pick"] | index($t) | not)' "${json}")
+
     # Required fields, CVE format, CVE mentioned in the README.
     while IFS=$'\t' read -r f cves missing; do
         [[ -z "${missing}" ]] || fail "${name}: ${f} is missing field(s): ${missing}"

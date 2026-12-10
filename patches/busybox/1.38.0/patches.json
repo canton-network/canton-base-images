@@ -33,7 +33,8 @@
         "https://lists.busybox.net/pipermail/busybox/2026-June/092354.html",
         "https://bugs.debian.org/1142472"
       ],
-      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/ash-fix-stack-overflow-in-evalfun-CVE-2026-38755.patch"
+      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/ash-fix-stack-overflow-in-evalfun-CVE-2026-38755.patch",
+      "type": "unofficial"
     },
     {
       "file": "0004-awk-awk_sub-use-after-free-CVE-2026-38753.patch",
@@ -48,7 +49,8 @@
         "https://lists.busybox.net/pipermail/busybox/2026-June/092352.html",
         "https://bugs.debian.org/1142472"
       ],
-      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/awk-fix-use-after-free-in-awk_sub-CVE-2026-38753.patch"
+      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/awk-fix-use-after-free-in-awk_sub-CVE-2026-38753.patch",
+      "type": "unofficial"
     },
     {
       "file": "0005-awk-evaluate-stack-overflow-CVE-2026-38752.patch",
@@ -63,7 +65,8 @@
         "https://lists.busybox.net/pipermail/busybox/2026-June/092351.html",
         "https://bugs.debian.org/1142472"
       ],
-      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/awk-fix-stack-overflow-in-evaluate-CVE-2026-38752.patch"
+      "source_note": "Debian busybox 1:1.38.0-3, debian/patches/awk-fix-stack-overflow-in-evaluate-CVE-2026-38752.patch",
+      "type": "unofficial"
     }
   ]
 }

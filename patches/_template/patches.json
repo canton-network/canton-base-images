@@ -10,6 +10,7 @@
       "title": "<applet or function>: <one-line bug summary>",
       "description": "<What the bug is and how the patch fixes it, in 1-2 sentences.>",
       "origin": "upstream | debian | <other distro or author>",
+      "type": "<optional: unofficial | backport | cherry-pick | monkey; see patches/README.md>",
       "url": "<canonical link to the commit, mailing-list post or distro patch>",
       "patch_url": "<optional: link to the exact file that was applied, if different from url (e.g. the distro's copy)>",
       "references": ["<optional: extra links recorded on the SBOM issue, e.g. distro bug, mailing-list post>"],
