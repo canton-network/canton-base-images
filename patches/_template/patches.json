@@ -10,7 +10,10 @@
       "title": "<applet or function>: <one-line bug summary>",
       "description": "<What the bug is and how the patch fixes it, in 1-2 sentences.>",
       "origin": "upstream | debian | <other distro or author>",
-      "url": "<canonical link to the commit, mailing-list post or distro patch>"
+      "url": "<canonical link to the commit, mailing-list post or distro patch>",
+      "patch_url": "<optional: link to the exact file that was applied, if different from url (e.g. the distro's copy)>",
+      "references": ["<optional: extra links recorded on the SBOM issue, e.g. distro bug, mailing-list post>"],
+      "source_note": "<optional: one line naming the distro package/version/file, shown in the VEX detail>"
     },
     {
       "file": "0002-patch-that-does-not-apply-to-this-architecture-CVE-YYYY-NNNNN.patch",

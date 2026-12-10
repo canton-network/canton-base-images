@@ -26,6 +26,8 @@ Already-extracted build trees are not re-patched; use `--clean` after adding pat
 2. Add an entry to that directory's `patches.json`. Required: `file`, `title`, `description`, `origin`, `url`.
    Add `cve` when there is one (`also_fixes` lists further CVEs fixed by the same patch), `config` (the `CONFIG_*` option that builds the code, busybox only) and
    `not_affected` when a variant cannot be affected. See `_template/patches.json`.
+   For a patch taken from a distro or elsewhere, set `patch_url` (the file actually applied), `references` and
+   `source_note`; the SBOM then points `diff.url` at that file and lists the references on the issue.
 3. Record how the patch was qualified in that directory's `README.md`: where the text came from, how it was
    matched to the CVE, edits made, what was built and tested. Add a row to its provenance table and a row
    here to the table for the version.

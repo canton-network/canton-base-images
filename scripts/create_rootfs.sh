@@ -522,11 +522,12 @@ add_patch_vex() {
             if ."bom-ref" == $ref then
               .pedigree.patches = [ $patches[] | {
                   "type": (if .origin == "upstream" and has("cve") then "cherry-pick" else "backport" end),
-                  "diff": { "url": .url },
+                  "diff": { "url": (.patch_url // .url) },
                   "resolves": [ (if has("cve") then
                                     ([.cve] + (.also_fixes // []))[] as $id
                                     | { "type": "security", "id": $id, "name": .title, "description": .description,
                                       "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) } }
+                                    + (if has("references") then { "references": .references } else {} end)
                                  else
                                     { "type": "defect", "id": .id, "name": .title, "description": .description }
                                     + (if has("bug_url") then { "source": { "name": "upstream bug report", "url": .bug_url } } else {} end)
@@ -547,7 +548,7 @@ add_patch_vex() {
                     "detail": $p.not_affected.detail
                   } elif $built then {
                     "state": "resolved_with_pedigree",
-                    "detail": ("Fixed by " + $p.file + " (" + $p.origin + " patch), applied to the " + $ref + " " + $meta[0].version + " source before compiling.")
+                    "detail": ("Fixed by " + $p.file + " (" + $p.origin + " patch" + (if $p.source_note then ": " + $p.source_note else "" end) + "), applied to the " + $ref + " " + $meta[0].version + " source before compiling.")
                   } else {
                     "state": "not_affected",
                     "justification": "code_not_present",
