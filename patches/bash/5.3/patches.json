@@ -1,0 +1,183 @@
+{
+  "component": "bash",
+  "version": "5.3",
+  "patches": [
+    {
+      "file": "bash53-001.patch",
+      "id": "bash53-001",
+      "title": "In posix mode, `wait -n' with pid arguments does not restrict the set of processes it considers to those arguments.",
+      "description": "In posix mode, `wait -n' with pid arguments does not restrict the set of processes it considers to those arguments.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-001",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00035.html"
+    },
+    {
+      "file": "bash53-002.patch",
+      "id": "bash53-002",
+      "title": "There are too many differences in the various implementations of shm_open(2) to rely on it for bash's use.",
+      "description": "There are too many differences in the various implementations of shm_open(2) to rely on it for bash's use.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-002",
+      "bug_url": "https://savannah.gnu.org/bugs/?67326"
+    },
+    {
+      "file": "bash53-003.patch",
+      "id": "bash53-003",
+      "title": "Bash leaves internal quoting in place when expanding array subscripts that appear inside array subscripts in an arithmetic context, causing expansion failures.",
+      "description": "Bash leaves internal quoting in place when expanding array subscripts that appear inside array subscripts in an arithmetic context, causing expansion failures.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-003",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-06/msg00173.html"
+    },
+    {
+      "file": "bash53-004.patch",
+      "id": "bash53-004",
+      "title": "The Linux kernel reports incorrect sizes for files in /sys/block/*/uevent, leading bash to report a read error when the byte count does not agree with the file size from fstat(2).",
+      "description": "The Linux kernel reports incorrect sizes for files in /sys/block/*/uevent, leading bash to report a read error when the byte count does not agree with the file size from fstat(2).",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-004",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00031.html"
+    },
+    {
+      "file": "bash53-005.patch",
+      "id": "bash53-005",
+      "title": "Restoring the default disposition in a subshell for a signal bash treats specially can cause a crash.",
+      "description": "Restoring the default disposition in a subshell for a signal bash treats specially can cause a crash.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-005"
+    },
+    {
+      "file": "bash53-006.patch",
+      "id": "bash53-006",
+      "title": "When `globasciiranges' is enabled, glob patterns with ranges in bracket expressions can produce incorrect matches for character ranges whose start and end are non-ascii characters.",
+      "description": "When `globasciiranges' is enabled, glob patterns with ranges in bracket expressions can produce incorrect matches for character ranges whose start and end are non-ascii characters.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-006",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-09/msg00053.html"
+    },
+    {
+      "file": "bash53-007.patch",
+      "id": "bash53-007",
+      "title": "No-fork command substitutions can perform redirections that act on the enclosing command as well.",
+      "description": "No-fork command substitutions can perform redirections that act on the enclosing command as well.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-007"
+    },
+    {
+      "file": "bash53-008.patch",
+      "id": "bash53-008",
+      "title": "Bash tries to consume entire multibyte characters when looking for backslash escapes in $'...' strings, and treats too many characters as potentially beginning a multibyte character in UTF-8 locales.",
+      "description": "Bash tries to consume entire multibyte characters when looking for backslash escapes in $'...' strings, and treats too many characters as potentially beginning a multibyte character in UTF-8 locales. Being more selective about when to call mbrtowc() can lead to optimized string processing and script speedups. This patch also handles the unlikely situation of a locale encoding null wide characters with non-null bytes.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-008",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-10/msg00145.html"
+    },
+    {
+      "file": "bash53-009.patch",
+      "id": "bash53-009",
+      "title": "A SIGINT during a reverse i-search can cause a segmentation fault due to accessing data freed by a signal handler.",
+      "description": "A SIGINT during a reverse i-search can cause a segmentation fault due to accessing data freed by a signal handler.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-009",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-08/msg00080.html"
+    },
+    {
+      "file": "bash53-010.patch",
+      "id": "bash53-010",
+      "title": "Under some circumstances, a subshell or asynchronous job with an active EXIT trap that contains a call to `wait' can loop trying to wait for processes that are not its children.",
+      "description": "Under some circumstances, a subshell or asynchronous job with an active EXIT trap that contains a call to `wait' can loop trying to wait for processes that are not its children. It usually inherits these jobs from its parent in the jobs list.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-010",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-01/msg00003.html"
+    },
+    {
+      "file": "bash53-011.patch",
+      "id": "bash53-011",
+      "title": "If a `mapfile' callback unsets the array variable `mapfile' is using to save the lines it reads, `mapfile' can try to reference freed memory, which can cause corruption or shell crashes.",
+      "description": "If a `mapfile' callback unsets the array variable `mapfile' is using to save the lines it reads, `mapfile' can try to reference freed memory, which can cause corruption or shell crashes.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-011"
+    },
+    {
+      "file": "bash53-012.patch",
+      "id": "bash53-012",
+      "title": "If a subshell with an inherited EXIT trap receives a fatal signal before it clears the exit trap, and before it restores its original signal handlers, it's possible for it to inappropriately run the inherited EXIT trap.",
+      "description": "If a subshell with an inherited EXIT trap receives a fatal signal before it clears the exit trap, and before it restores its original signal handlers, it's possible for it to inappropriately run the inherited EXIT trap.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-012",
+      "bug_url": "https://savannah.gnu.org/bugs/?67745"
+    },
+    {
+      "file": "bash53-013.patch",
+      "id": "bash53-013",
+      "title": "Comparing the value of a pointer returned from realloc/xrealloc to the original pointer passed is technically undefined behavior, which matters under some circumstances.",
+      "description": "Comparing the value of a pointer returned from realloc/xrealloc to the original pointer passed is technically undefined behavior, which matters under some circumstances.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-013",
+      "bug_url": "https://savannah.gnu.org/bugs/?67586"
+    },
+    {
+      "file": "bash53-014.patch",
+      "id": "bash53-014",
+      "title": "Bash-5.3 patch 11 included an inadvertent extra line, which this patch removes.",
+      "description": "Bash-5.3 patch 11 included an inadvertent extra line, which this patch removes. This also takes the opportunity to improve that patch, by looking up the variable each time through the line-reading loop only if there is a callback and it is invoked.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-014",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-06/msg00022.html"
+    },
+    {
+      "file": "bash53-015.patch",
+      "id": "bash53-015",
+      "title": "There are circumstances under which index -1 is used to reference into the input buffer used by the `read' builtin.",
+      "description": "There are circumstances under which index -1 is used to reference into the input buffer used by the `read' builtin.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-015",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2025-09/msg00162.html"
+    },
+    {
+      "file": "bash53-016.patch",
+      "id": "bash53-016",
+      "title": "On recent versions of macOS, the pipe size is dynamic and changes due to system-wide total pipe usage, so we have to check whether or not bash can use the size determined at compile time.",
+      "description": "On recent versions of macOS, the pipe size is dynamic and changes due to system-wide total pipe usage, so we have to check whether or not bash can use the size determined at compile time.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-016",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-06/msg00126.html"
+    },
+    {
+      "file": "bash53-017.patch",
+      "id": "bash53-017",
+      "title": "If readline is invoked with the cursor somewhere other than column 0, and the prompt contains multibyte characters, the display algorithm needs to use a buffer offset, instead of the physical prompt length, to determine whether or not to reprint the prompt from column 0 because the cursor is before the last invisible character in the prompt string.",
+      "description": "If readline is invoked with the cursor somewhere other than column 0, and the prompt contains multibyte characters, the display algorithm needs to use a buffer offset, instead of the physical prompt length, to determine whether or not to reprint the prompt from column 0 because the cursor is before the last invisible character in the prompt string.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-017",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-05/msg00066.html"
+    },
+    {
+      "file": "bash53-018.patch",
+      "id": "bash53-018",
+      "title": "This patch fixes two problems with the redisplay code.",
+      "description": "This patch fixes two problems with the redisplay code. The first is a crash that results if the initial prompt contains more than 256 wrapped lines. The second is a fix to the redisplay code when the first several characters of the prompt string are identical, but the prompt has changed and needs to be redrawn. If these first few characters are part of an escape sequence, the entire sequence needs to be redrawn.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-018",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-readline/2026-06/msg00005.html"
+    },
+    {
+      "file": "bash53-019.patch",
+      "id": "bash53-019",
+      "title": "On some systems, macOS in particular, isalpha(3) returns true for bytes between 128 and 255.",
+      "description": "On some systems, macOS in particular, isalpha(3) returns true for bytes between 128 and 255. Bash uses this to determine whether or not these characters are permitted to be part of a shell identifier, and can consume one byte too many when determining the end of a variable name.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-019",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-08/msg00010.html"
+    },
+    {
+      "file": "bash53-020.patch",
+      "id": "bash53-020",
+      "title": "If readline handles a SIGWINCH and resizes its idea of the screen dimensions, it needs to recompute the columns where the prompt wraps lines every time, not just when the screen width decreases.",
+      "description": "If readline handles a SIGWINCH and resizes its idea of the screen dimensions, it needs to recompute the columns where the prompt wraps lines every time, not just when the screen width decreases.",
+      "origin": "upstream",
+      "url": "https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-020",
+      "bug_url": "https://lists.gnu.org/archive/html/bug-bash/2026-05/msg00065.html"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ if [[ ! -f da_build.conf ]]; then
     exit 1
 fi
 source da_build.conf
+source "${BASH_SOURCE[0]%/*}/lib_patches.sh"
 
 # Application configuration
 if [[ ! -f artifacts.json ]]; then
@@ -184,6 +185,7 @@ setup_directories() {
 
     if [[ $CLEAN_BUILD -eq 1 ]]; then
         log "Cleaning existing build directories..."
+        rm -rf "${GLIBC_SOURCE_DIR}.patch-failed"
         rm -rf "$GLIBC_SOURCE_DIR" "$GLIBC_X86_BUILD" "$GLIBC_ARM_BUILD" \
                "$GLIBC_X86_OUT" "$GLIBC_ARM_OUT"
     fi
@@ -198,6 +200,10 @@ setup_directories() {
     if [[ ! -f "${GLIBC_SOURCE_DIR}/configure" ]]; then
         log "Extracting glibc source..."
         tar --strip-components=1 -C "$GLIBC_SOURCE_DIR" -xf "${SOURCE_DIR}/${GLIBC_NAME}"
+
+        # Patches live in patches/glibc/<version>/ (see patches/README.md)
+        apply_patches "glibc ${GLIBC_VERSION}" "${WORK_DIR}/patches/glibc/${GLIBC_VERSION}" \
+            "$GLIBC_SOURCE_DIR" 1 "${LOG_DIR}/glibc_patch.log"
     else
         log "Source already extracted, skipping..."
     fi
