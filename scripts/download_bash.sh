@@ -265,45 +265,6 @@ download_bash() {
     verify_signature "$sig_file" "$source_file" "bash" || return 1
 }
 
-# Download and verify patches
-download_patches() {
-    log "Downloading and verifying bash patches..."
-    import_gpg_key "$BASH_KEYID" || return 1
-
-    local BASH_PATCH_NAME_PREFIX="bash${BASH_VERSION//.}"
-
-    for i in $(seq -f "%03g" 1 99); do
-        local patch_name="${BASH_PATCH_NAME_PREFIX}-${i}"
-        local patch_file="${SOURCE_DIR}/${patch_name}"
-        local sig_file="${SOURCE_DIR}/${patch_name}.sig"
-        local patch_url="https://ftp.gnu.org/gnu/bash/bash-${BASH_VERSION}-patches/${patch_name}"
-        local sig_url="https://ftp.gnu.org/gnu/bash/bash-${BASH_VERSION}-patches/${patch_name}.sig"
-
-        # Download patch
-        if [[ $FORCE_DOWNLOAD -eq 1 ]] || [[ ! -f "$patch_file" ]]; then
-            download_file "$patch_url" "$patch_file" "$patch_name" || {
-                log "Could not download patch ${patch_name}, assuming no more patches."
-                break
-            }
-        fi
-
-        # Download signature
-        if [[ $FORCE_DOWNLOAD -eq 1 ]] || [[ ! -f "$sig_file" ]]; then
-            download_file "$sig_url" "$sig_file" "${patch_name} signature" || {
-                log "Could not download signature for ${patch_name}, assuming no more patches."
-                break
-            }
-        fi
-
-        # Verify signature
-        if [[ $SKIP_VERIFY -eq 0 ]]; then
-            verify_signature "$sig_file" "$patch_file" "$patch_name" || return 1
-        else
-            log "Skipping signature verification for ${patch_name}"
-        fi
-    done
-}
-
 # Main function
 main() {
     log "Starting bash download process"
@@ -313,7 +274,6 @@ main() {
     validate_prerequisites
     setup_directories
     download_bash
-    download_patches
 
     log "Download complete!"
     log "File: ${SOURCE_DIR}/${BASH_NAME}"

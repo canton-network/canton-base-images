@@ -13,6 +13,7 @@ if [[ ! -f da_build.conf ]]; then
     exit 1
 fi
 source da_build.conf
+source "${BASH_SOURCE[0]%/*}/lib_patches.sh"
 
 # Application configuration
 if [[ ! -f artifacts.json ]]; then
@@ -211,6 +212,7 @@ setup_directories() {
 
     if [[ $CLEAN_BUILD -eq 1 ]]; then
         log "Cleaning existing build directories..."
+        rm -rf "${BUILD_DIR}"/busybox_*.patch-failed
         rm -rf "$BUSYBOX_X86_BUILD" "$BUSYBOX_ARM_BUILD" \
                "$BUSYBOX_X86_OUT" "$BUSYBOX_ARM_OUT" \
                "$BUSYBOX_X86_FULL_BUILD" "$BUSYBOX_ARM_FULL_BUILD" \
@@ -238,6 +240,10 @@ extract_source() {
 
     log "Extracting busybox source to ${variant}..."
     tar --strip-components=1 -C "$build_dir" -xf "${SOURCE_DIR}/${BUSYBOX_NAME}"
+
+    # Patches live in patches/busybox/<version>/ (see patches/README.md)
+    apply_patches "busybox ${BUSYBOX_VERSION} (${variant})" "${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}" \
+        "$build_dir" 1 "${LOG_DIR}/busybox_${variant}_patch.log"
 }
 
 # Setup config for build

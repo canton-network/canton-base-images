@@ -61,15 +61,15 @@
       "KEYID": "678CE3FEE430311596DB8C16F52E98007594C21D"
     },
     "NODEJS": {
-        "VERSION": "24.23.0",
-        "X86_NAME": "node-v24.23.0-linux-x64.tar.xz",
-        "ARM_NAME": "node-v24.23.0-linux-arm64.tar.xz",
+        "VERSION": "24.24.0",
+        "X86_NAME": "node-v24.24.0-linux-x64.tar.xz",
+        "ARM_NAME": "node-v24.24.0-linux-arm64.tar.xz",
         "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "NODEJS26": {
-        "VERSION": "26.14.0",
-        "X86_NAME": "node-v26.14.0-linux-x64.tar.xz",
-        "ARM_NAME": "node-v26.14.0-linux-arm64.tar.xz",
+        "VERSION": "26.15.0",
+        "X86_NAME": "node-v26.15.0-linux-x64.tar.xz",
+        "ARM_NAME": "node-v26.15.0-linux-arm64.tar.xz",
         "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "GCC": {

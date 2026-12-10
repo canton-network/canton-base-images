@@ -416,6 +416,8 @@ install_glibc() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
+    add_patch_vex "${rootfs_dir}" "glibc" "${WORK_DIR}/patches/glibc/${GLIBC_VERSION}/patches.json"
+
     if [[ $use_full -eq 1 ]]; then
 		log "Installing full glibc for ${arch}..."
 		# Copy all glibc directories into rootfs
@@ -483,6 +485,84 @@ install_busybox() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
+    local busybox_config="${WORK_DIR}/config/busybox.config"
+    [[ $use_full -eq 1 ]] && busybox_config="${WORK_DIR}/config/busybox.full.config"
+    add_patch_vex "${rootfs_dir}" "busybox" "${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}/patches.json" "$busybox_config"
+}
+
+# Record the security patches listed in a patches.json (see patches/README.md) in the SBOM:
+#  - component.pedigree.patches lists every applied patch
+#  - for patches with a "cve" (plus any "also_fixes" CVE ids it fixes too), an embedded CycloneDX VEX entry:
+#      resolved_with_pedigree  the patched code is built into this variant
+#      not_affected            the vulnerable code is not compiled into this variant
+#  - pedigree patch "type" is the entry's optional "type" (CycloneDX: unofficial, monkey, backport, cherry-pick);
+#    default: cherry-pick for upstream patches with a cve, otherwise backport.
+#    A patch with a "not_affected" {justification, detail} object is always not_affected.
+#    A patch with a "config" key (e.g. CONFIG_AWK) is only "built" if that option is =y in
+#    the given config file. Patches without "config" are always built.
+add_patch_vex() {
+    local rootfs_dir="$1"
+    local bom_ref="$2"
+    local patches_json="$3"
+    local config_file="${4:-}"
+
+    if [[ ! -f "$patches_json" ]]; then
+        log "No patch metadata for ${bom_ref} (${patches_json}), skipping VEX"
+        return 0
+    fi
+
+    # Names of the CONFIG_ options enabled in this build
+    local enabled_json="[]"
+    if [[ -n "$config_file" ]]; then
+        enabled_json=$(grep -oE '^CONFIG_[A-Z0-9_]+=y' "$config_file" | sed 's/=y$//' | jq -R . | jq -s .)
+    fi
+
+    local sbom="${rootfs_dir}/etc/sbom.cdx.json"
+    jq --slurpfile meta "$patches_json" --argjson enabled "$enabled_json" --arg ref "$bom_ref" '
+        ($meta[0].patches) as $patches
+        | (.components |= map(
+            if ."bom-ref" == $ref then
+              .pedigree.patches = [ $patches[] | {
+                  "type": (.type // (if .origin == "upstream" and has("cve") then "cherry-pick" else "backport" end)),
+                  "diff": { "url": (.patch_url // .url) },
+                  "resolves": [ (if has("cve") then
+                                    ([.cve] + (.also_fixes // []))[] as $id
+                                    | { "type": "security", "id": $id, "name": .title, "description": .description,
+                                      "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) } }
+                                    + (if has("references") then { "references": .references } else {} end)
+                                 else
+                                    { "type": "defect", "id": .id, "name": .title, "description": .description }
+                                    + (if has("bug_url") then { "source": { "name": "upstream bug report", "url": .bug_url } } else {} end)
+                                 end) ]
+                } ]
+            else . end))
+        | .vulnerabilities += [ $patches[] | select(has("cve")) | . as $p
+            | ([$p.cve] + ($p.also_fixes // []))[] as $id
+            | (($p.config // null) as $c | $c == null or ($enabled | index($c)) != null) as $built
+            | {
+                "id": $id,
+                "source": { "name": "NVD", "url": ("https://nvd.nist.gov/vuln/detail/" + $id) },
+                "description": ($p.title + ". " + $p.description),
+                "advisories": ( [ { "title": ("Fix applied (" + $p.origin + ")"), "url": ($p.patch_url // $p.url) } ]
+                                + [ ($p.references // [])[] | { "title": "Reference", "url": . } ]
+                                + (if $p.bug_url then [ { "title": "Bug report / advisory", "url": $p.bug_url } ] else [] end)
+                                | reduce .[] as $a ([]; if any(.[]; .url == $a.url) then . else . + [$a] end) ),
+                "analysis": (
+                  if ($p | has("not_affected")) then {
+                    "state": "not_affected",
+                    "justification": $p.not_affected.justification,
+                    "detail": $p.not_affected.detail
+                  } elif $built then {
+                    "state": "resolved_with_pedigree",
+                    "detail": ("Fixed by " + $p.file + " (" + $p.origin + " patch" + (if $p.source_note then ": " + $p.source_note else "" end) + "), applied to the " + $ref + " " + $meta[0].version + " source before compiling.")
+                  } else {
+                    "state": "not_affected",
+                    "justification": "code_not_present",
+                    "detail": ("This variant is built without " + $p.config + ", so the vulnerable code is not compiled in. The patch is still applied to the source.")
+                  } end),
+                "affects": [ { "ref": $ref } ]
+              } ]
+    ' "$sbom" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "$sbom"
 }
 
 # Install bash (base, jdk, full variants)
@@ -522,6 +602,7 @@ install_bash() {
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
 
+    add_patch_vex "${rootfs_dir}" "bash" "${WORK_DIR}/patches/bash/${BASH_VERSION}/patches.json"
 }
 
 # Install ncurses (base, jdk, full variants)
