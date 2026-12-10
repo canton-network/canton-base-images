@@ -13,6 +13,7 @@ if [[ ! -f da_build.conf ]]; then
     exit 1
 fi
 source da_build.conf
+source "${BASH_SOURCE[0]%/*}/lib_patches.sh"
 
 # Application configuration
 if [[ ! -f artifacts.json ]]; then
@@ -184,6 +185,7 @@ setup_directories() {
 
     if [[ $CLEAN_BUILD -eq 1 ]]; then
         log "Cleaning existing build directories..."
+        rm -rf "${BASH_SOURCE_DIR}.patch-failed"
         rm -rf "$BASH_SOURCE_DIR" "$BASH_X86_BUILD" "$BASH_ARM_BUILD" \
                "$BASH_X86_OUT" "$BASH_ARM_OUT"
     fi
@@ -197,22 +199,10 @@ setup_directories() {
     if [[ ! -f "${BASH_SOURCE_DIR}/configure" ]]; then
         log "Extracting bash source..."
         tar --strip-components=1 -C "$BASH_SOURCE_DIR" -xf "${SOURCE_DIR}/${BASH_NAME}"
-        log "Applying bash patches..."
-        pushd "$BASH_SOURCE_DIR" > /dev/null
-        
+
         # Patches live in patches/bash/<version>/ (see patches/README.md)
-        local patch_dir="${WORK_DIR}/patches/bash/${BASH_VERSION}"
-        if [[ -d "$patch_dir" ]]; then
-            local patch_file
-            for patch_file in "$patch_dir"/*.patch; do
-                [[ -e "$patch_file" ]] || continue
-                log "Applying ${patch_file##*/}"
-                patch -p0 --batch < "$patch_file"
-            done
-        else
-            log "No patches for bash ${BASH_VERSION}, skipping..."
-        fi
-        popd > /dev/null
+        apply_patches "bash ${BASH_VERSION}" "${WORK_DIR}/patches/bash/${BASH_VERSION}" \
+            "$BASH_SOURCE_DIR" 0 "${LOG_DIR}/bash_patch.log"
     else
         log "Source already extracted, skipping..."
     fi

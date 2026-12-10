@@ -6,10 +6,17 @@ same directory. Currently wired up for busybox, bash and glibc.
 ## How it works
 
 - **Build:** right after extracting the source, `scripts/build_busybox.sh`, `build_bash.sh` and `build_glibc.sh`
-  apply every `*.patch` in `patches/<app>/<version>/` in name order (busybox and glibc `-p1`, bash `-p0`). The
-  version comes from `artifacts.json`. A version with no directory is built unpatched, so after a version bump
+  apply every `*.patch` in `patches/<app>/<version>/` in name order (busybox and glibc `-p1`, bash `-p0`) through
+  the shared `apply_patches` in `scripts/lib_patches.sh`. The version comes from `artifacts.json`. A version with no directory is built unpatched, so after a version bump
   the old directory is silently ignored: review it, drop patches the new release already contains, and create a
   new `<version>/` directory for those still needed. Already-extracted build trees are not re-patched; use `--clean`.
+- **Strict apply:** `patch` runs with `--force --fuzz=0 --no-backup-if-mismatch`: no prompts, context must match
+  exactly (offsets are fine), and a patch that already looks applied fails instead of being silently reversed.
+- **If a patch fails:** the build stops. The half-patched tree is kept as `<tree>.patch-failed` (glibc:
+  `build/glibc.patch-failed`, bash: `build/bash.patch-failed`, busybox: `build/busybox_<variant>_build.patch-failed`)
+  with its `*.rej` files, and the full patch output is in `build/logs/<app>_patch.log`. The original tree path is gone,
+  so the next run extracts and patches again from scratch rather than building a half-patched tree. `--clean`
+  deletes the `.patch-failed` trees. `.orig` backups are not kept; re-extract the tarball to compare.
 - **SBOM:** `scripts/create_rootfs.sh` (`add_patch_vex`) reads `patches.json` and writes to `/etc/sbom.cdx.json`:
 
 | `patches.json` field | Where it ends up |

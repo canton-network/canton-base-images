@@ -13,6 +13,7 @@ if [[ ! -f da_build.conf ]]; then
     exit 1
 fi
 source da_build.conf
+source "${BASH_SOURCE[0]%/*}/lib_patches.sh"
 
 # Application configuration
 if [[ ! -f artifacts.json ]]; then
@@ -211,6 +212,7 @@ setup_directories() {
 
     if [[ $CLEAN_BUILD -eq 1 ]]; then
         log "Cleaning existing build directories..."
+        rm -rf "${BUILD_DIR}"/busybox_*.patch-failed
         rm -rf "$BUSYBOX_X86_BUILD" "$BUSYBOX_ARM_BUILD" \
                "$BUSYBOX_X86_OUT" "$BUSYBOX_ARM_OUT" \
                "$BUSYBOX_X86_FULL_BUILD" "$BUSYBOX_ARM_FULL_BUILD" \
@@ -239,26 +241,9 @@ extract_source() {
     log "Extracting busybox source to ${variant}..."
     tar --strip-components=1 -C "$build_dir" -xf "${SOURCE_DIR}/${BUSYBOX_NAME}"
 
-    apply_patches "$build_dir" "$variant"
-}
-
-# Apply security patches from patches/busybox/<version>/*.patch (in sorted order)
-apply_patches() {
-    local build_dir="$1"
-    local variant="$2"
-    local patch_dir="${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}"
-
-    if [[ ! -d "$patch_dir" ]]; then
-        log "No patches for busybox ${BUSYBOX_VERSION}, skipping..."
-        return 0
-    fi
-
-    local patch_file
-    for patch_file in "$patch_dir"/*.patch; do
-        [[ -e "$patch_file" ]] || continue
-        log "Applying ${patch_file##*/} to ${variant}..."
-        patch -p1 --batch -d "$build_dir" < "$patch_file"
-    done
+    # Patches live in patches/busybox/<version>/ (see patches/README.md)
+    apply_patches "busybox ${BUSYBOX_VERSION} (${variant})" "${WORK_DIR}/patches/busybox/${BUSYBOX_VERSION}" \
+        "$build_dir" 1 "${LOG_DIR}/busybox_${variant}_patch.log"
 }
 
 # Setup config for build
