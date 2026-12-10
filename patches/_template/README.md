@@ -24,6 +24,12 @@ YYYY-MM-DD") and what `patches.json` is for.>
 Explain any patch that is **not** a direct upstream commit (for example taken from a distro): why that
 source was used, whether the file was edited, and its `pedigree` type (set `type` in `patches.json`; see `patches/README.md`).
 
+### How the fix was found
+
+<Which advisory, tracker or changelog listed the fix, the fix commit(s), and how the commit on this release
+branch was matched to the CVE. Say if it was matched only by description, or if it comes from a newer branch
+(master) because the release branch does not have it yet.>
+
 ## Edits made to the patch
 
 <List anything changed from the source: dropped hunks (NEWS, tests that depend on commits not taken),

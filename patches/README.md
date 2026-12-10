@@ -1,44 +1,55 @@
 # Patches
 
-Layout: `patches/<application>/<version>/NNNN-description-CVE-ID.patch`
+Layout: `patches/<application>/<version>/NNNN-description-CVE-ID.patch`, plus `patches.json` and `README.md` in the
+same directory. Currently wired up for busybox, bash and glibc.
 
-`scripts/build_busybox.sh` applies every `*.patch` in `patches/busybox/<BUSYBOX_VERSION>/`
-(sorted by name, `-p1`) and `scripts/build_bash.sh` does the same for `patches/bash/<BASH_VERSION>/`
-(`-p0`), and `scripts/build_glibc.sh` for `patches/glibc/<GLIBC_VERSION>/` (`-p1`), right after extracting the source. A version with no directory is
-built unpatched. When bumping a version in `artifacts.json`, review the old patches: drop
-those fixed upstream and create a new `<version>/` directory for those still needed.
+## How it works
 
-Each version directory also has a `patches.json` describing its patches (CVE, source URL,
-the `CONFIG_*` option that compiles the affected code). `scripts/create_rootfs.sh` reads it
-to write the patches into `/etc/sbom.cdx.json` as `pedigree.patches` on the component
-plus a VEX entry for each patch that has a `cve` (a `not_affected` object in `patches.json`
-forces `not_affected` with the given justification, e.g. for code of another architecture) (patches without one, like the bash fixes,
-are listed in the pedigree only): `resolved_with_pedigree` if the variant's busybox config enables
-that option (or has no `config` key), otherwise `not_affected` / `code_not_present`. Add an entry to `patches.json`
-whenever you add a patch.
+- **Build:** right after extracting the source, `scripts/build_busybox.sh`, `build_bash.sh` and `build_glibc.sh`
+  apply every `*.patch` in `patches/<app>/<version>/` in name order (busybox and glibc `-p1`, bash `-p0`). The
+  version comes from `artifacts.json`. A version with no directory is built unpatched, so after a version bump
+  the old directory is silently ignored: review it, drop patches the new release already contains, and create a
+  new `<version>/` directory for those still needed. Already-extracted build trees are not re-patched; use `--clean`.
+- **SBOM:** `scripts/create_rootfs.sh` (`add_patch_vex`) reads `patches.json` and writes to `/etc/sbom.cdx.json`:
 
-Already-extracted build trees are not re-patched; use `--clean` after adding patches.
+| `patches.json` field | Where it ends up |
+|---|---|
+| every entry | `components[].pedigree.patches[]`; `type` from `type` (default: `cherry-pick` for an `upstream` patch with a CVE, otherwise `backport`); `diff.url` from `patch_url` or `url` |
+| `cve`, `also_fixes` | one `resolves[]` issue per CVE (`references` from `references`), and one `vulnerabilities[]` VEX entry per CVE |
+| no `cve` | pedigree only, as a `defect` fix using `id` and `bug_url`; no VEX entry |
+| `config` (busybox) | VEX state is `resolved_with_pedigree` if that `CONFIG_*` is `=y` in the variant's config, else `not_affected` / `code_not_present` |
+| `not_affected` | forces `not_affected` with the given justification and detail (e.g. code of another architecture) |
+| `url`, `patch_url`, `references`, `bug_url` | `vulnerabilities[].advisories` (fix link first) |
+| `source_note` | the VEX `analysis.detail` text |
 
 ## Adding a patch
 
-1. Put the file in `patches/<application>/<version>/` as `NNNN-description-CVE-ID.patch` (next number in order).
-   For a new application or version, copy `patches/_template/` first (`README.md` and `patches.json`).
-2. Add an entry to that directory's `patches.json`. Required: `file`, `title`, `description`, `origin`, `url`.
-   Add `cve` when there is one (`also_fixes` lists further CVEs fixed by the same patch), `config` (the `CONFIG_*` option that builds the code, busybox only) and
-   `not_affected` when a variant cannot be affected. See `_template/patches.json`.
-   For a patch taken from a distro or elsewhere, set `patch_url` (the file actually applied), `references` and
-   `source_note`; the SBOM then points `diff.url` at that file and lists the references on the issue.
-   Set `type` for the SBOM pedigree when the default is wrong. The default is `cherry-pick` for an `upstream`
-   patch with a CVE and `backport` otherwise. CycloneDX meanings: `cherry-pick` = a commit taken from another
-   branch of the same software; `backport` = code from a newer version applied to an older one; `unofficial` = not
-   written by the software's maintainers (e.g. an outside contributor's list post that has no maintainer commit);
-   `monkey` = changes runtime behavior.
-3. Record how the patch was qualified in that directory's `README.md`: where the text came from, how it was
-   matched to the CVE, edits made, what was built and tested. Add a row to its provenance table and a row
-   here to the table for the version.
-4. Run `./scripts/validate_patches.sh`. It checks that every patch has an entry and vice versa, that required
-   fields are present, and that the README mentions each CVE.
-5. Rebuild with `--clean` and confirm the patch applies and the component builds.
+1. **Find and choose the fix.** Do not rely on a CVE id appearing in a commit message: some upstream fixes have
+   none. Cross-check the project's advisories or distro trackers and match the advisory's fix commit to the
+   commit on your release branch (glibc: `advisories/GLIBC-SA-*` on master and the `(cherry picked from commit ...)`
+   trailers). If a commit is matched only by description, say so in the README. If the fix is not yet on the
+   release branch and comes from master, say so too.
+2. **Prepare the file** as `NNNN-description-CVE-ID.patch` (next number in order), in the patch level the build
+   script uses for that application. Drop `NEWS`/ChangeLog hunks and any test or Makefile hunks that depend on
+   commits you are not taking, and say so in the README. Verify it applies in order to the unmodified tarball.
+   For a new application or version, copy `patches/_template/` first.
+3. **Add an entry to `patches.json`.** Required: `file`, `title`, `description`, `origin`, `url`; `id` when there is
+   no `cve`. Optional: `cve`, `also_fixes`, `config` (busybox), `not_affected`, `type`, `patch_url`, `references`,
+   `source_note`, `bug_url`. See `_template/patches.json`. Set `type` when the default is wrong. CycloneDX meanings:
+   `cherry-pick` = a commit taken from another branch of the same software; `backport` = code from a newer
+   version applied to an older one; `unofficial` = not written by the software's maintainers (e.g. a
+   contributor's list post with no maintainer commit); `monkey` = changes runtime behavior.
+4. **Write down how it was qualified** in that directory's `README.md` (template: `_template/README.md`): where
+   the text came from, how it was matched to the CVE, edits made, what was built and tested. Add a row to its
+   provenance table and a row to the table for the version below.
+5. **Run `./scripts/validate_patches.sh`.** It checks that every patch has an entry and vice versa, that required
+   fields and a valid `type` are present, that patches without a CVE have an `id`, and that the README mentions each CVE.
+6. **Rebuild with `--clean`** and confirm the patch applies and the component compiles, then rebuild an image and
+   check `/etc/sbom.cdx.json` (`jq '.components[]|select(."bom-ref"=="<app>")|.pedigree.patches' ...`).
+
+A new application (not busybox, bash or glibc) also needs an apply step in its `build_*.sh` (copy the loop in
+`build_glibc.sh`) and a call `add_patch_vex "${rootfs_dir}" "<bom-ref>" "${WORK_DIR}/patches/<app>/<version>/patches.json"`
+at the end of its `install_*` function in `create_rootfs.sh`.
 
 ## busybox/1.38.0
 

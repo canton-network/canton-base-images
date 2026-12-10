@@ -53,6 +53,11 @@ for dir in "${PATCHES_DIR}"/*/*/; do
         fail "${name}: invalid type '${t}' (use unofficial, monkey, backport or cherry-pick)"
     done < <(jq -r '.patches[] | select(has("type")) | .type | select(. as $t | ["unofficial","monkey","backport","cherry-pick"] | index($t) | not)' "${json}")
 
+    # A patch without a cve needs an id (shown as the defect id in the pedigree).
+    while IFS= read -r f; do
+        fail "${name}: ${f} has no cve, so it needs an \"id\" field"
+    done < <(jq -r '.patches[] | select((has("cve") | not) and ((.id // "") == "")) | .file' "${json}")
+
     # Required fields, CVE format, CVE mentioned in the README.
     while IFS=$'\t' read -r f cves missing; do
         [[ -z "${missing}" ]] || fail "${name}: ${f} is missing field(s): ${missing}"
