@@ -1,0 +1,46 @@
+{
+  "component": "<bom-ref of the component, e.g. busybox>",
+  "version": "<version directory name, e.g. 1.38.0>",
+  "patches": [
+    {
+      "file": "0001-short-description-CVE-YYYY-NNNNN.patch",
+      "cve": "CVE-YYYY-NNNNN",
+      "also_fixes": [
+        "CVE-YYYY-MMMMM (optional: other CVEs the same patch fixes)"
+      ],
+      "config": "CONFIG_OPTION_THAT_COMPILES_THE_CODE",
+      "title": "<applet or function>: <one-line bug summary>",
+      "description": "<What the bug is and how the patch fixes it, in 1-2 sentences.>",
+      "origin": "upstream | debian | <other distro or author>",
+      "type": "<optional: unofficial | backport | cherry-pick | monkey; see patches/README.md>",
+      "url": "<canonical link to the commit, mailing-list post or distro patch>",
+      "patch_url": "<optional: link to the exact file that was applied, if different from url (e.g. the distro's copy)>",
+      "references": [
+        "<optional: extra links recorded on the SBOM issue, e.g. distro bug, mailing-list post>"
+      ],
+      "source_note": "<optional: one line naming the distro package/version/file, shown in the VEX detail>",
+      "bug_url": "<optional: bug report or advisory link, shown as a reference in the SBOM>"
+    },
+    {
+      "file": "0002-patch-that-does-not-apply-to-this-architecture-CVE-YYYY-NNNNN.patch",
+      "cve": "CVE-YYYY-NNNNN",
+      "title": "<...>",
+      "description": "<...>",
+      "origin": "upstream",
+      "url": "<...>",
+      "not_affected": {
+        "justification": "code_not_present",
+        "detail": "<why this build is not affected, e.g. PowerPC-only code>"
+      }
+    },
+    {
+      "file": "0003-short-description.patch",
+      "id": "<identifier, e.g. the upstream patch number; required when there is no cve>",
+      "title": "<one-line bug summary>",
+      "description": "<What the bug is and how the patch fixes it.>",
+      "origin": "upstream",
+      "url": "<canonical link>",
+      "bug_url": "<optional>"
+    }
+  ]
+}

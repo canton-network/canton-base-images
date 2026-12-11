@@ -1,0 +1,173 @@
+{
+  "component": "glibc",
+  "version": "2.44",
+  "patches": [
+    {
+      "file": "0001-stdlib-strfmon-right-justify-CVE-2026-19499.patch",
+      "cve": "CVE-2026-19499",
+      "title": "strfmon: wrong right-justification",
+      "description": "strfmon's right-justification memmove ignored that __printf_buffer_pad had already updated the buffer pointers, corrupting memory. Present since glibc 2.37.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=63b53df549451a5d69fcba6d7612ea99f517e8e3",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34510"
+    },
+    {
+      "file": "0002-iconvdata-shift_jisx0213-CVE-2026-77117.patch",
+      "cve": "CVE-2026-77117",
+      "title": "iconv SHIFT_JISX0213: pending character not reset",
+      "description": "SHIFT_JISX0213 decoding did not reset its pending character state, which could hang decoding to UTF-32.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=6f9b2bfa500bf5d1cff5d990adfff4b71298dadd"
+    },
+    {
+      "file": "0003-iconvdata-euc_jisx0213-CVE-2026-80489.patch",
+      "cve": "CVE-2026-80489",
+      "title": "iconv EUC_JISX0213: pending character not reset",
+      "description": "EUC_JISX0213 decoding did not reset its pending character state, which could hang decoding to UTF-32.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=cb61572ea3f773e1e1978f6c412cc36a30acdb0c"
+    },
+    {
+      "file": "0004-libio-ccs-heap-overflow-CVE-2026-18374.patch",
+      "cve": "CVE-2026-18374",
+      "title": "fopen: heap buffer overflow in ccs= handling",
+      "description": "fopen() with an empty ',ccs=' value could read past the ',' delimiter and overflow a heap buffer. Fixed by returning EINVAL when the charset is empty after strip().",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=0b4e41fc51e6aba6216a908961b49b0622b47fa0",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34574"
+    },
+    {
+      "file": "0005-resolv-search-list-assert-CVE-2026-8674.patch",
+      "cve": "CVE-2026-8674",
+      "title": "resolv: assertion failure on search list truncation",
+      "description": "The DNS stub resolver hit an assertion failure when a long search domain list was truncated.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=1f5026241027260e9280039698bca031484c82ad",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=31026"
+    },
+    {
+      "file": "0006-nscd-alloca-stack-overflow-CVE-2026-89092.patch",
+      "cve": "CVE-2026-89092",
+      "title": "nscd: stack overflow from alloca in aicache/hstcache",
+      "description": "Large DNS responses from malicious servers could overflow the stack in nscd. Fixed by using a malloc fallback instead of alloca.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=c90398e00571476711792baacb6d92bd2a7b6891",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34624"
+    },
+    {
+      "file": "0007-powerpc-strncasecmp-overread-CVE-2026-97399.patch",
+      "cve": "CVE-2026-97399",
+      "title": "powerpc: one byte overread in strncasecmp",
+      "description": "One byte overread in the POWER8 strncasecmp implementation.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=34106fee698c83eb0af71d4d0381e66b399be746",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34683",
+      "not_affected": {
+        "justification": "code_not_present",
+        "detail": "The affected code is PowerPC-only (sysdeps/powerpc). These images are built for amd64 and arm64 only. The patch is still applied to the source."
+      }
+    },
+    {
+      "file": "0008-intl-language-path-traversal-CVE-2026-84243.patch",
+      "cve": "CVE-2026-84243",
+      "title": "intl: path traversal through the LANGUAGE variable",
+      "description": "The LANGUAGE environment variable was not covered by the CVE-2014-0475 fix, so gettext-using programs could load a crafted .mo file from an arbitrary location. Fixed by removing the ENABLE_SECURE gate and restricting paths.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=438677ef498552b28c2060060c9e3947373f1e2c",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=17142"
+    },
+    {
+      "file": "0009-regex-double-free-CVE-2026-100290.patch",
+      "cve": "CVE-2026-100290",
+      "title": "regex: double free after allocation failure in regcomp/regexec",
+      "description": "A failed allocation in regcomp or regexec led to a double free.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=fcfb867c58ab5dc402a072fe23534fa3b8ff2616",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34991"
+    },
+    {
+      "file": "0010-scanf-wide-double-null-CVE-2026-115819.patch",
+      "cve": "CVE-2026-115819",
+      "title": "scanf: double null terminator in wide %s and %[",
+      "description": "Wide-character scanf %s and %[ wrote a double null terminator.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=063fdd4c7e034dfc1a0f14dbf3a9718a502033cf",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34989"
+    },
+    {
+      "file": "0011-iconvdata-uhc-double-advance-CVE-2026-121757.patch",
+      "cve": "CVE-2026-121757",
+      "title": "iconv UHC/CP949: read pointer advanced twice on decode error",
+      "description": "The UHC/CP949 decoder advanced its read pointer twice on a decode error.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=a19add984c222ca8da3a788990126a05e358b97f",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=35016"
+    },
+    {
+      "file": "0012-intl-output-charset-at-secure-CVE-2026-136270.patch",
+      "cve": "CVE-2026-136270",
+      "title": "intl: OUTPUT_CHARSET not ignored in AT_SECURE programs",
+      "description": "OUTPUT_CHARSET was passed to setuid programs, so an invoker could pick a non-ASCII-compatible charset and inject printf directives into translated messages. Fixed by adding it to UNSECURE_ENVVARS and reading it with __libc_secure_getenv. Taken from master (fix is in 2.45, not yet on release/2.44).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=360590d3b2339f1418e82806c334a3dffc7313e7",
+      "bug_url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD"
+    },
+    {
+      "file": "0013-misc-tdelete-out-of-bounds-write-CVE-2026-19542.patch",
+      "cve": "CVE-2026-19542",
+      "title": "tdelete: stack out-of-bounds write during tree rebalancing",
+      "description": "tdelete kept its parent-node stack in an alloca array and, in two rebalancing branches, pushed an entry without checking capacity, writing one pointer past the end for a tree of about a million nodes. Fixed by allocating the maximum array sizes directly (no alloca) with asserts guarding the bound.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=d6ff274313d79feb864cc10eb775b91c817a67e9",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34506"
+    },
+    {
+      "file": "0014-elf-origin-at-secure-CVE-2026-86805-CVE-2026-95818.patch",
+      "cve": "CVE-2026-86805",
+      "also_fixes": [
+        "CVE-2026-95818"
+      ],
+      "title": "AT_SECURE programs may load attacker-controlled code via $ORIGIN, and overflow a buffer in $ORIGIN processing",
+      "description": "The dynamic loader did not safely handle a normalized $ORIGIN rpath in AT_SECURE (setuid) programs, which could load attacker-controlled code or overflow a buffer. Fixed by opening the normalized $ORIGIN rpath in AT_SECURE programs. One upstream commit fixes both CVEs (GLIBC-SA-2026-0022 and -0023).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=6b48c0b29c359dfa84c09c32373a48c8f663c304",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34360"
+    },
+    {
+      "file": "0015-posix-glob-double-free-CVE-2026-126765.patch",
+      "cve": "CVE-2026-126765",
+      "title": "glob: double free after allocation failure",
+      "description": "glob could free the same heap block twice when a memory allocation failed. Fixed by correcting the cleanup path.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=809fd7179d4391debd553459e58c414ef59a32c8",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34993"
+    },
+    {
+      "file": "0016-iconv-iso-2022-cn-ext-so-CVE-2026-121758.patch",
+      "cve": "CVE-2026-121758",
+      "title": "iconv ISO-2022-CN-EXT: decoder may read past input",
+      "description": "On an invalid byte sequence such as '\\x0e' the decoder advanced its read pointer twice, so it could read past the end of the input buffer. Fixed by handling SO without a designation correctly.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=625054f30f",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34774"
+    },
+    {
+      "file": "0017-iconvdata-ibm1390-ibm1399-overread-CVE-2026-124024.patch",
+      "cve": "CVE-2026-124024",
+      "title": "iconv IBM1390/IBM1399: encoders may read past input",
+      "description": "When converting UCS-4 to IBM1390 or IBM1399, a combining base character made the encoder look 4 bytes ahead without checking the buffer end. Fixed by correcting the bounds check. The advisory lists no fix commit, so this commit was matched to the CVE by its description.",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=18d998ebe1",
+      "bug_url": "https://sourceware.org/bugzilla/show_bug.cgi?id=34914"
+    },
+    {
+      "file": "0018-wcrtomb-cp1255-mb-cur-max-CVE-2026-146838.patch",
+      "cve": "CVE-2026-146838",
+      "title": "wcrtomb/wcsrtombs: buffer overflow with the CP1255 charset",
+      "description": "MB_CUR_MAX was set to 1 for CP1255 (and CP1258), so output buffers sized with MB_CUR_MAX could overflow. Fixed in the charmaps. Only the yi_US locale uses CP1255. Taken from master (fix is in 2.45, not on release/2.44/master).",
+      "origin": "upstream",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=commit;h=622b721b2376ca512bcc4e671c26f1de9555d9a8",
+      "bug_url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD"
+    }
+  ]
+}
