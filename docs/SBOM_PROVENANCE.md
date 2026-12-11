@@ -247,3 +247,30 @@ For minimal images, SBOM should be small (< 100KB). If large:
 - [Docker Buildx Attestations](https://docs.docker.com/build/attestations/)
 - [Syft SBOM Generator](https://github.com/anchore/syft)
 - [Google Binary Authorization](https://cloud.google.com/binary-authorization/docs)
+
+## Black Duck component mapping
+
+Each SBOM component can carry two properties that map it to a Black Duck component:
+
+```json
+"properties": [
+  { "name": "BlackDuck-Component",        "value": "<component id>" },
+  { "name": "BlackDuck-ComponentVersion", "value": "<component version id>" }
+]
+```
+
+The ids are set per source entry in `artifacts.json`:
+
+```json
+"GLIBC": {
+    "VERSION": "2.44",
+    "BLACKDUCK_COMPONENT": "14a8c697-dcd8-4582-adc2-20ff05b72767",
+    "BLACKDUCK_COMPONENT_VERSION": "ca47cbcd-9f47-4b32-81b1-20dc658aff3a"
+}
+```
+
+`create_rootfs.sh` (`add_blackduck_properties`) copies them onto the component after it is added. A key that is
+missing or empty is omitted, so a component with neither key gets no `properties`. The version id belongs to a
+specific version, so update `BLACKDUCK_COMPONENT_VERSION` whenever `VERSION` changes. Entries: `GLIBC`, `BUSYBOX`,
+`BASH`, `NCURSES`, `LIBXCRYPT`, `SCREEN`, `JEMALLOC`, `GCC` (libstdc++), `TINI`, and `OPENJDK`/`OPENJDK25`,
+`NODEJS`/`NODEJS26` (chosen by the variant's JDK/Node major version).

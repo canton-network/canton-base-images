@@ -352,6 +352,25 @@ create_base_structure() {
     mkdir -p "${rootfs_dir}"/usr/{bin,lib,sbin,lib/locale}
     mkdir -p "${rootfs_dir}"/{bin,sbin,lib,lib64}
 }
+# Add Black Duck mapping properties to a component already in the SBOM. The ids
+# come from the <KEY>_BLACKDUCK_COMPONENT and <KEY>_BLACKDUCK_COMPONENT_VERSION
+# variables that the artifacts.json loop at the top of this script defines.
+# Properties that are not set are omitted.
+add_blackduck_properties() {
+    local rootfs_dir="$1" ref="$2" key="$3"
+    local sbom="${rootfs_dir}/etc/sbom.cdx.json"
+    local component_var="${key}_BLACKDUCK_COMPONENT"
+    local version_var="${key}_BLACKDUCK_COMPONENT_VERSION"
+
+    jq --arg ref "$ref" --arg comp "${!component_var:-}" --arg ver "${!version_var:-}" '
+        [ (if $comp != "" then {name: "BlackDuck-Component", value: $comp} else empty end),
+          (if $ver != "" then {name: "BlackDuck-ComponentVersion", value: $ver} else empty end) ] as $props
+        | if ($props | length) == 0 then .
+          else .components |= map(if ."bom-ref" == $ref then .properties = ((.properties // []) + $props) else . end)
+          end
+    ' "$sbom" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "$sbom"
+}
+
 sbom_header() {
     local rootfs_dir="$1"
     local serial_number="$2"
@@ -415,6 +434,7 @@ install_glibc() {
         "purl": ("pkg:generic/glibc@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "glibc" "GLIBC"
 
     add_patch_vex "${rootfs_dir}" "glibc" "${WORK_DIR}/patches/glibc/${GLIBC_VERSION}/patches.json"
 
@@ -484,6 +504,7 @@ install_busybox() {
         "purl": ("pkg:generic/busybox@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "busybox" "BUSYBOX"
 
     local busybox_config="${WORK_DIR}/config/busybox.config"
     [[ $use_full -eq 1 ]] && busybox_config="${WORK_DIR}/config/busybox.full.config"
@@ -601,6 +622,7 @@ install_bash() {
         "purl": ("pkg:generic/bash@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "bash" "BASH"
 
     add_patch_vex "${rootfs_dir}" "bash" "${WORK_DIR}/patches/bash/${BASH_VERSION}/patches.json"
 }
@@ -627,6 +649,7 @@ install_ncurses() {
         "purl": ("pkg:generic/ncurses@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "ncurses" "NCURSES"
 
     if [[ $use_full -eq 1 ]]; then
 		log "Installing all of ncurses for ${arch}..."
@@ -664,6 +687,7 @@ install_libxcrypt() {
         "purl": ("pkg:generic/libxcrypt@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "libxcrypt" "LIBXCRYPT"
 
 }
 
@@ -691,6 +715,7 @@ install_screen() {
         "purl": ("pkg:generic/screen@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "screen" "SCREEN"
 
 }
 
@@ -717,6 +742,7 @@ install_jemalloc() {
         "purl": ("pkg:generic/jemalloc@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "jemalloc" "JEMALLOC"
 
 }
 
@@ -744,6 +770,7 @@ install_libstdc++() {
         "purl": ("pkg:generic/gcc@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "gcc" "GCC"
 
 }
 
@@ -772,6 +799,7 @@ install_jdk() {
         "purl": ("pkg:generic/temurin@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "temurin-jdk" "$([[ "$major" == 25 ]] && echo OPENJDK25 || echo OPENJDK)"
 
     log "Installing JDK ${major} (${version}) for ${arch}..."
     mkdir -p "${rootfs_dir}/usr/java/"
@@ -806,6 +834,7 @@ install_node() {
         "purl": ("pkg:generic/nodejs@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "nodejs" "$([[ "$major" == 26 ]] && echo NODEJS26 || echo NODEJS)"
 
     log "Installing Node.js ${major} (${version}) for ${arch}..."
     mkdir -p "${rootfs_dir}/usr/"
@@ -843,6 +872,7 @@ install_tini() {
         "purl": ("pkg:generic/tini@" + $version)
     }
     ]' "${rootfs_dir}/etc/sbom.cdx.json" > "${rootfs_dir}/etc/sbom_tmp.json" && mv "${rootfs_dir}/etc/sbom_tmp.json" "${rootfs_dir}/etc/sbom.cdx.json"
+    add_blackduck_properties "${rootfs_dir}" "tini" "TINI"
 
     log "Installing tini for ${arch}..."
     cp "${SOURCE_DIR}/${tini_map[$arch]}" "${rootfs_dir}/usr/bin/tini"
