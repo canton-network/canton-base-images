@@ -1,82 +1,108 @@
 {
   "SOURCE": {
     "BUSYBOX": {
-        "VERSION": "1.38.0",
-        "NAME": "busybox-1.38.0.tar.bz2",
-        "KEYID": "C9E9416F76E610DBD09D040F47B70C55ACC9965B"
+      "VERSION": "1.38.0",
+      "BLACKDUCK_COMPONENT": "14a8c697-dcd8-4582-adc2-20ff05b72767",
+      "BLACKDUCK_COMPONENT_VERSION": "ca47cbcd-9f47-4b32-81b1-20dc658aff3a",
+      "NAME": "busybox-1.38.0.tar.bz2",
+      "KEYID": "C9E9416F76E610DBD09D040F47B70C55ACC9965B"
     },
     "GLIBC": {
-        "VERSION": "2.44",
-        "NAME": "glibc-2.44.tar.xz",
-        "KEYID": "FD19E6D31B192EE4DC63EAD3DC2B16215ED5412A"
+      "VERSION": "2.44",
+      "NAME": "glibc-2.44.tar.xz",
+      "BLACKDUCK_COMPONENT": "b4306184-080d-46b2-b676-d75a59f3fbae",
+      "BLACKDUCK_COMPONENT_VERSION": "c6a495f5-0efd-41aa-8708-456b5665fb49",
+      "KEYID": "FD19E6D31B192EE4DC63EAD3DC2B16215ED5412A"
     },
     "NCURSES": {
-        "VERSION": "6.6",
-        "NAME": "ncurses-6.6.tar.gz",
-        "KEYID": "19882D92DDA4C400C22C0D56CC2AF4472167BE03"
+      "VERSION": "6.6",
+      "NAME": "ncurses-6.6.tar.gz",
+      "BLACKDUCK_COMPONENT": "6fbf5164-2c5c-4746-9f7a-68d5bea69fc0",
+      "BLACKDUCK_COMPONENT_VERSION": "a2760ee1-bfd4-41a8-81a2-6e13e7a26666",
+      "KEYID": "19882D92DDA4C400C22C0D56CC2AF4472167BE03"
     },
     "BASH": {
-        "VERSION": "5.3",
-        "NAME": "bash-5.3.tar.gz",
-        "KEYID": "7C0135FB088AAF6C66C650B9BB5869F064EA74AB"
+      "VERSION": "5.3",
+      "NAME": "bash-5.3.tar.gz",
+      "BLACKDUCK_COMPONENT": "044501d6-5251-4463-99d2-2a8008d029be",
+      "BLACKDUCK_COMPONENT_VERSION": "d2117c61-576b-48ad-80b7-d478dd2308af",
+      "KEYID": "7C0135FB088AAF6C66C650B9BB5869F064EA74AB"
     },
     "TZDB": {
-        "VERSION": "2026f",
-        "NAME": "tzdata2026f.tar.gz",
-        "KEYID": "7E3792A9D8ACF7D633BC1588ED97E90E62AA7E34"
+      "VERSION": "2026f",
+      "NAME": "tzdata2026f.tar.gz",
+      "KEYID": "7E3792A9D8ACF7D633BC1588ED97E90E62AA7E34"
     },
     "OPENJDK": {
-        "VERSION": "21.0.13.1_2",
-        "X86_NAME": "OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
-        "ARM_NAME": "OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz",
-        "KEYID": "3B04D753C9050D9A5D343F39843C48A565F8F04B"
+      "VERSION": "21.0.13.1_2",
+      "X86_NAME": "OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+      "ARM_NAME": "OpenJDK21U-jdk_aarch64_linux_hotspot_21.0.13.1_2.tar.gz",
+      "BLACKDUCK_COMPONENT": "1e0ee2fa-51e9-4e95-a64b-71b7f0921d2c",
+      "BLACKDUCK_COMPONENT_VERSION": "ac5684c9-d494-466f-ba96-ff7d76391933",
+      "KEYID": "3B04D753C9050D9A5D343F39843C48A565F8F04B"
     },
     "OPENJDK25": {
-        "VERSION": "25.0.5.1_2",
-        "X86_NAME": "OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
-        "ARM_NAME": "OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
-        "KEYID": "3B04D753C9050D9A5D343F39843C48A565F8F04B"
+      "VERSION": "25.0.5.1_2",
+      "X86_NAME": "OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+      "ARM_NAME": "OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+      "BLACKDUCK_COMPONENT": "696e4c26-e86a-46e0-9f33-6008e761aa0c",
+      "BLACKDUCK_COMPONENT_VERSION": "117efa96-ab06-42a8-bc1c-5a749f8e2e11",
+      "KEYID": "3B04D753C9050D9A5D343F39843C48A565F8F04B"
     },
     "TINI": {
-        "VERSION": "v0.19.0",
-        "X86_NAME": "tini-amd64",
-        "ARM_NAME": "tini-arm64",
-        "KEYID": "0B588DFF0527A9B7"
+      "VERSION": "v0.19.0",
+      "X86_NAME": "tini-amd64",
+      "ARM_NAME": "tini-arm64",
+      "BLACKDUCK_COMPONENT": "ebef01c1-87c2-4679-b923-900b7c56152d",
+      "BLACKDUCK_COMPONENT_VERSION": "c7fcf68f-d0b8-43b5-b2e5-d0bc4e4199a6",
+      "KEYID": "0B588DFF0527A9B7"
     },
     "CACERT": {
-        "VERSION": "2026-12-03"
+      "VERSION": "2026-12-03"
     },
     "SCREEN": {
       "NAME": "screen-5.0.3.tar.gz",
       "VERSION": "5.0.3",
+      "BLACKDUCK_COMPONENT": "01f5e920-e8af-4aaf-be06-a668522df68f",
+      "BLACKDUCK_COMPONENT_VERSION": "fbebc8f1-1c67-4b47-bd6b-29b985155970",
       "KEYID": "7832918905C6D316DFB54313898D726C87C5AFE3"
     },
     "JEMALLOC": {
       "NAME": "jemalloc-5.4.0.tar.bz2",
-      "VERSION": "5.4.0"
+      "VERSION": "5.4.0",
+      "BLACKDUCK_COMPONENT": "3a95f3a2-5d44-4562-8212-36e129b2f4cc",
+      "BLACKDUCK_COMPONENT_VERSION": "1953e31a-2de5-4f10-8c11-d4ea97e1f40c"
     },
     "LIBXCRYPT": {
       "NAME": "libxcrypt-4.5.2.tar.xz",
       "VERSION": "4.5.2",
+      "BLACKDUCK_COMPONENT": "4001d1a2-9703-4845-829b-99d2b5350b77",
+      "BLACKDUCK_COMPONENT_VERSION": "183d4b5f-2212-4e4b-a959-f2128a16216e",
       "KEYID": "678CE3FEE430311596DB8C16F52E98007594C21D"
     },
     "NODEJS": {
-        "VERSION": "24.24.0",
-        "X86_NAME": "node-v24.24.0-linux-x64.tar.xz",
-        "ARM_NAME": "node-v24.24.0-linux-arm64.tar.xz",
-        "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
+      "VERSION": "24.24.0",
+      "X86_NAME": "node-v24.24.0-linux-x64.tar.xz",
+      "ARM_NAME": "node-v24.24.0-linux-arm64.tar.xz",
+      "BLACKDUCK_COMPONENT": "16d2b56e-9740-4202-ada5-7835ecb0ce41",
+      "BLACKDUCK_COMPONENT_VERSION": "3c64a6dd-b5a8-42c7-8543-0ff84b89ef38",
+      "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "NODEJS26": {
-        "VERSION": "26.15.0",
-        "X86_NAME": "node-v26.15.0-linux-x64.tar.xz",
-        "ARM_NAME": "node-v26.15.0-linux-arm64.tar.xz",
-        "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
+      "VERSION": "26.15.0",
+      "X86_NAME": "node-v26.15.0-linux-x64.tar.xz",
+      "ARM_NAME": "node-v26.15.0-linux-arm64.tar.xz",
+      "BLACKDUCK_COMPONENT": "16d2b56e-9740-4202-ada5-7835ecb0ce41",
+      "BLACKDUCK_COMPONENT_VERSION": "41b4a49e-627b-4e71-a705-965143da3dc4",
+      "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "GCC": {
-        "VERSION": "13.2.0",
-        "NAME": "gcc-13.2.0.tar.xz",
-        "KEYID": "6C35B99309B5FA62",
-        "COMMENT": "GCC 13.2.0 for Ubuntu 24.04, see build_gcc.sh for details"
+      "VERSION": "13.2.0",
+      "NAME": "gcc-13.2.0.tar.xz",
+      "KEYID": "6C35B99309B5FA62",
+      "BLACKDUCK_COMPONENT": "e6518cc4-8bec-4a7c-87ff-c65a591f043d",
+      "BLACKDUCK_COMPONENT_VERSION": "a5be8669-a0fc-4cb2-a595-42850b6baa7f",
+      "COMMENT": "GCC 13.2.0 for Ubuntu 24.04, see build_gcc.sh for details"
     }
   },
   "repositories": {
@@ -85,6 +111,13 @@
     "release_candidate": "",
     "production": "europe-docker.pkg.dev/da-images/public/docker/da-base-image"
   },
-  "release_tags": ["full", "jdk", "jdk21", "jdk25", "base", "minimal"],
+  "release_tags": [
+    "full",
+    "jdk",
+    "jdk21",
+    "jdk25",
+    "base",
+    "minimal"
+  ],
   "infrastructure": []
 }
