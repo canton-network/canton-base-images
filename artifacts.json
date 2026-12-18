@@ -89,11 +89,11 @@
       "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "NODEJS26": {
-      "VERSION": "26.15.0",
-      "X86_NAME": "node-v26.15.0-linux-x64.tar.xz",
-      "ARM_NAME": "node-v26.15.0-linux-arm64.tar.xz",
+      "VERSION": "26.15.1",
+      "X86_NAME": "node-v26.15.1-linux-x64.tar.xz",
+      "ARM_NAME": "node-v26.15.1-linux-arm64.tar.xz",
       "BLACKDUCK_COMPONENT": "16d2b56e-9740-4202-ada5-7835ecb0ce41",
-      "BLACKDUCK_COMPONENT_VERSION": "41b4a49e-627b-4e71-a705-965143da3dc4",
+      "BLACKDUCK_COMPONENT_VERSION": "9daa2259-c81b-4d95-bff2-f0af2897386a",
       "KEYID": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356"
     },
     "GCC": {
